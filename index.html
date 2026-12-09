@@ -1,805 +1,1127 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#F7F4EE">
-<meta name="description" content="人生选择模拟器：七个校园里的选择。没有标准答案，不收集任何数据。">
-<title>人生选择模拟器</title>
+<meta name="description" content="《岔路口》人生选择模拟器：18 岁到 38 岁，五个选择，然后看看你当时还有哪些路。">
+<title>《岔路口》人生选择模拟器</title>
 <style>
-  :root{
-    --paper:#F7F4EE;
-    --ink:#171614;
-    --ink-2:#3B3731;
-    --ink-3:#6B655B;
-    --ink-4:#6E6659;
-    --ghost:#8C8477;
-    --line:#DCD4C6;
-    --line-2:#E9E2D5;
-    --tint:#EFE9DE;
-    --red:#C0362C;
-    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
-    --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
-    --head:54px;
-  }
-  :root.dark{
-    --paper:#171614;
-    --ink:#F4EFE4;
-    --ink-2:#DCD4C5;
-    --ink-3:#A9A093;
-    --ink-4:#8F8779;
-    --ghost:#8F8779;
-    --line:#3A342C;
-    --line-2:#2A2520;
-    --tint:#231F1B;
-    --red:#D9553F;
-  }
-  *,*::before,*::after{box-sizing:border-box}
-  html{background:var(--paper);-webkit-text-size-adjust:100%}
-  body{
-    margin:0;background:var(--paper);color:var(--ink);
-    font-family:var(--sans);font-size:16px;line-height:1.7;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-    transition:background-color .35s ease,color .35s ease;
-    min-height:100vh;min-height:100dvh;
-  }
-  ::selection{background:var(--red);color:var(--paper)}
-  button{font-family:inherit;color:inherit}
-  :focus-visible{outline:2px solid var(--red);outline-offset:3px}
-  .sr-only{
-    position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;
-    overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
-  }
-  .wrap{width:100%;max-width:720px;margin:0 auto;padding:0 24px}
+:root{
+  --paper:#F7F4EE; --paper-2:#FBF8F2; --paper-3:#F1ECE1;
+  --ink:#171614; --ink-2:#3B3731; --ink-3:#6F685F; --ghost:#9A938A;
+  --line:#DED7CA; --line-2:#EAE4D8; --red:#C0362C;
+  --seen:#2F6B4F; --seen-bg:#E6EEE7;
+  --open:#8A6417; --open-bg:#F2E8D5;
+  --unseen:#5F594F; --unseen-bg:#E4DFD4;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--red);color:var(--paper)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.wrap{width:100%;max-width:720px;margin:0 auto;padding:0 20px}
 
-  /* ---------- top bar ---------- */
-  .topbar{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--paper);transition:background-color .35s ease}
-  .bar{height:var(--head);display:flex;align-items:center;justify-content:space-between;gap:16px}
-  .brand{font-size:10.5px;letter-spacing:.18em;color:var(--ink-3);white-space:nowrap}
-  .pmeta{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.14em;color:var(--ink-2);font-variant-numeric:tabular-nums}
-  .pnum{white-space:nowrap}
-  .prog{position:absolute;top:0;left:0;right:0;height:2px;background:var(--line-2)}
-  .prog i{display:block;height:100%;background:var(--red);transition:width .4s ease}
-  .stage{min-height:100vh;min-height:100dvh;padding-top:var(--head);display:flex;flex-direction:column}
-  .inner{flex:1;display:flex;flex-direction:column;padding-top:26px;padding-bottom:28px}
+/* top */
+.top{position:sticky;top:0;z-index:9;background:linear-gradient(var(--paper) 78%,rgba(247,244,238,0));padding:14px 0 6px}
+.top[hidden]{display:none}
+.tl{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.brand{font-family:var(--serif);font-size:13px;letter-spacing:.14em;color:var(--ink-2)}
+.pos{font-size:11px;letter-spacing:.14em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.org{margin:3px 0 0;font-size:10.5px;line-height:1.5;letter-spacing:.08em;color:var(--ink-3)}
+.org[hidden]{display:none}
+.org b{font-family:var(--serif);font-weight:700;font-size:12.5px;letter-spacing:.02em;color:var(--red)}
+.steps{display:flex;gap:6px;margin-top:8px}
+.steps i{display:block;height:2px;flex:1;background:var(--line)}
+.steps i.on{background:var(--red)}
+.steps i.done{background:var(--ink-3)}
+.bars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.bar{min-width:0}
+.bar-k{display:flex;align-items:baseline;justify-content:space-between;gap:4px;font-size:10.5px;letter-spacing:.06em;color:var(--ink-3)}
+.bar-k b{font-family:var(--sans);font-weight:600;font-size:11.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar-t{position:relative;height:3px;background:var(--line-2);margin-top:3px}
+.bar-t i{position:absolute;left:0;top:0;bottom:0;background:var(--ink-2);transition:width .3s ease}
+.bar.dim .bar-t i{background:var(--ghost)}
 
-  /* ---------- shared type ---------- */
-  .eyebrow{font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
-  .btn{
-    -webkit-appearance:none;appearance:none;display:inline-flex;align-items:center;justify-content:center;
-    min-height:52px;padding:0 30px;border:1px solid var(--ink);border-radius:0;
-    background:var(--ink);color:var(--paper);font-size:14.5px;letter-spacing:.08em;
-    cursor:pointer;transition:background-color .16s ease,border-color .16s ease,color .16s ease;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .btn:hover{background:var(--red);border-color:var(--red);color:#FFF9F2}
-  .btn:active{transform:translateY(1px)}
-  .btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink-3)}
-  .btn.ghost:hover{background:transparent;color:var(--red);border-color:var(--red)}
-  .actions{display:flex;flex-direction:column;gap:10px;margin-top:30px}
-  .actions .btn{width:100%}
+/* screen */
+main{display:block}
+.screen{display:flex;flex-direction:column;min-height:calc(100vh - 96px);min-height:calc(100dvh - 96px);padding:18px 0 34px;animation:fade .28s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}}
+.kick{margin:0;font-size:11px;letter-spacing:.2em;color:var(--ink-3)}
+.h1{margin:8px 0 0;font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.34;letter-spacing:.01em}
+.h1.big{font-size:34px}
+.lede{margin:16px 0 0;font-size:16px;line-height:1.9;color:var(--ink-2)}
+.lede p{margin:0 0 .55em}
+.lede p:last-child{margin-bottom:0}
+.note{margin:10px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink-3)}
+.mono{margin:18px 0 0;padding-left:14px;border-left:2px solid var(--red);font-family:var(--serif);font-size:17px;line-height:1.9;color:var(--ink-2)}
+.vtag{display:inline-block;margin-right:9px;padding:1px 8px;border:1px solid var(--red);color:var(--red);font-family:var(--sans);font-size:12px;letter-spacing:.08em;vertical-align:2px}
+.spacer{flex:1 1 auto;min-height:22px}
 
-  /* ---------- cover ---------- */
-  .cover{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:0}
-  .cover .wrap{flex:1;display:flex;flex-direction:column;padding-top:28px;padding-bottom:22px}
-  .cover-top{display:flex;align-items:baseline;justify-content:space-between;gap:14px;font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
-  .cover-top b{font-weight:500;color:var(--red);letter-spacing:.2em}
-  .cover-main{margin:auto 0;padding:44px 0}
-  .cover-title{
-    margin:0;font-family:var(--serif);font-weight:600;
-    font-size:clamp(40px,11.2vw,54px);line-height:1.2;letter-spacing:.01em;
-  }
-  .cover-rule{width:34px;height:2px;background:var(--red);margin:26px 0 22px}
-  .cover-main .btn{min-width:176px}
-  .cover-lead{margin:0 0 36px;font-size:15.5px;line-height:1.95;color:var(--ink-2);max-width:23em}
-  .cover-foot{border-top:1px solid var(--line);padding-top:14px;font-size:10.5px;letter-spacing:.06em;line-height:1.8;color:var(--ink-3)}
-  .cover-foot span{display:inline-block;margin-right:14px}
+/* choices */
+.choices{display:flex;flex-direction:column;gap:9px;margin:20px 0 0;padding:0;list-style:none}
+.opt{display:block;width:100%;text-align:left;background:var(--paper-2);border:1px solid var(--line);padding:13px 15px;border-radius:2px;font-size:15.5px;line-height:1.55;color:var(--ink);cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.opt small{display:block;margin-top:2px;font-size:12.5px;color:var(--ink-3)}
+.opt:hover{border-color:var(--ink-2);background:#fff}
+.opt:active{background:var(--paper-3)}
+.opt[aria-disabled="true"]{cursor:not-allowed;background:transparent;border-style:dashed;border-color:var(--line);color:var(--ghost)}
+.opt[aria-disabled="true"]:hover{border-color:var(--line);background:transparent}
+.opt .lock{display:block;margin-top:6px;font-size:12px;letter-spacing:.02em;color:var(--ink-3)}
+.opt .trap{display:block;margin-top:5px;font-size:12.5px;color:var(--red)}
+.hint{margin:14px 0 0;font-size:11.5px;letter-spacing:.08em;color:var(--ghost)}
 
-  /* ---------- scene ---------- */
-  .actline{margin:0;display:flex;align-items:baseline;gap:15px;font-weight:400}
-  .actnum{
-    font-family:var(--serif);font-weight:600;font-size:52px;line-height:.86;
-    color:var(--ghost);font-variant-numeric:tabular-nums;letter-spacing:-.01em;
-  }
-  .actmeta{font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
-  .scene{
-    margin:24px 0 0;padding-top:22px;border-top:1px solid var(--line);
-    font-size:17px;line-height:2;letter-spacing:.005em;color:var(--ink);
-  }
-  .options{margin:clamp(26px,5.5vh,52px) -12px 0;border-bottom:1px solid var(--line)}
-  .opt{
-    -webkit-appearance:none;appearance:none;display:block;width:100%;text-align:left;
-    background:none;border:0;border-top:1px solid var(--line);border-radius:0;
-    min-height:56px;padding:16px 12px 18px;cursor:pointer;color:inherit;
-    transition:background-color .16s ease;
-    -webkit-tap-highlight-color:transparent;
-  }
-  .opt-inner{display:grid;grid-template-columns:23px 1fr;gap:10px;align-items:start}
-  .opt-num{font-family:var(--serif);font-size:13px;line-height:1.4;color:var(--ink-4);font-variant-numeric:tabular-nums;padding-top:2px;transition:color .16s ease}
-  .opt-body{display:block;min-width:0}
-  .opt-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin-bottom:4px;font-size:10.5px;letter-spacing:.14em;line-height:1.6;color:var(--ink-3)}
-  .opt-push{color:var(--red);letter-spacing:.08em}
-  .opt-push::before{content:"·";margin-right:5px;color:var(--ink-4)}
-  .opt-title{display:block;font-size:16.5px;font-weight:600;line-height:1.5;letter-spacing:.005em;color:var(--ink)}
-  .opt-sub{font-size:12px;font-weight:400;color:var(--ink-3);margin-left:7px;letter-spacing:0;white-space:nowrap}
-  .opt-desc{display:block;margin-top:3px;font-size:13px;line-height:1.65;color:var(--ink-3)}
-  .opt-gate{display:block;margin-top:7px;font-size:11.5px;line-height:1.6;color:var(--red);letter-spacing:.01em}
-  .opt:hover{background:var(--tint)}
-  .opt:hover .opt-num{color:var(--red)}
-  .opt:active{background:var(--line-2)}
-  .opt[disabled]{cursor:not-allowed;background:none}
-  .opt[disabled] .opt-title{color:var(--ink-3)}
-  .opt[disabled] .opt-desc{color:var(--ink-3)}
-  .opt[disabled]:hover{background:none}
+/* deltas */
+.deltas{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 0;padding:0;list-style:none}
+.deltas li{font-size:12.5px;padding:3px 8px;border:1px solid var(--line);color:var(--ink-2);font-variant-numeric:tabular-nums}
+.deltas li.up{color:var(--seen);border-color:#CFDCD3}
+.deltas li.down{color:var(--open);border-color:#E3D4B5}
 
-  /* ---------- aware bar ---------- */
-  .awarebar{
-    display:flex;align-items:center;flex-wrap:wrap;gap:9px 12px;
-    padding-bottom:12px;margin-bottom:20px;border-bottom:1px solid var(--line);
-    font-size:11px;letter-spacing:.06em;line-height:1.7;color:var(--ink-3);
-  }
-  .aware-tag{font-size:9.5px;letter-spacing:.18em;color:var(--paper);background:var(--red);padding:2px 6px 3px;line-height:1.4}
-  .awarebar b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-  .no-push{color:var(--ink-3)}
-  .no-push::before{content:"";display:inline-block;width:4px;height:4px;background:var(--red);margin-right:6px;vertical-align:2px}
+/* buttons */
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:12px 20px;font-size:15px;line-height:1.2;border-radius:2px;cursor:pointer;text-align:center}
+.btn:hover{background:#000}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--ink-2);background:var(--paper-2)}
+.btn.wide{flex:1 1 100%}
 
-  /* ---------- outcome ---------- */
-  .outcome{flex:1;display:flex;flex-direction:column;padding-top:10px}
-  .oc-choice{margin-top:12px;font-size:13.5px;letter-spacing:.02em;color:var(--ink-3);line-height:1.8}
-  .oc-choice b{color:var(--ink);font-weight:600}
-  .oc-text{
-    margin:20px 0 0;padding-left:20px;border-left:2px solid var(--red);
-    font-family:var(--serif);font-size:23px;font-weight:600;line-height:1.85;color:var(--ink);
-  }
-  .deltas{margin-top:24px;font-size:11.5px;letter-spacing:.1em;color:var(--ink-3);font-variant-numeric:tabular-nums}
-  .deltas b{color:var(--ink);font-weight:600}
-  .outcome .actions{margin-top:auto;padding-top:44px;padding-bottom:4px}
+/* cover */
+.cover{justify-content:flex-start;padding-top:34px}
+.cover-k{font-size:11px;letter-spacing:.3em;color:var(--ink-3)}
+.cover-t{margin:14px 0 0;font-family:var(--serif);font-weight:700;font-size:52px;line-height:1.12;letter-spacing:.02em}
+.cover-s{margin:6px 0 0;font-family:var(--serif);font-size:22px;color:var(--ink-2)}
+.cover-l{margin:22px 0 0;font-size:15px;line-height:1.9;color:var(--ink-2);max-width:33em}
+.cover-r{margin:18px 0 0;padding-left:13px;border-left:2px solid var(--red);font-family:var(--serif);font-size:15px;line-height:1.9;color:var(--ink-2)}
+.modes{display:flex;flex-direction:column;gap:10px;margin:26px 0 0}
+.mode{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper-2);padding:14px 16px;border-radius:2px;cursor:pointer}
+.mode:hover{border-color:var(--ink-2);background:#fff}
+.mode b{display:block;font-family:var(--serif);font-size:19px;font-weight:700}
+.mode span{display:block;margin-top:4px;font-size:13px;color:var(--ink-3)}
+.mode em{display:inline-block;margin-left:8px;font-size:11px;font-style:normal;letter-spacing:.1em;color:var(--red);vertical-align:2px}
+.cover-f{margin:20px 0 0;font-size:11.5px;letter-spacing:.04em;color:var(--ghost)}
+.cover-n{margin:16px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink-3);max-width:33em}
+.origins-k{margin:14px 0 0;font-size:10.5px;letter-spacing:.14em;color:var(--ghost)}
+.origins{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:7px 0 0;padding:0;list-style:none}
+.origins li{min-width:0;border:1px solid var(--line);background:var(--paper-2);padding:7px 10px;border-radius:2px}
+.origins b{display:block;font-family:var(--serif);font-size:14px;font-weight:700;line-height:1.35}
+.origins span{display:block;margin-top:2px;font-size:11px;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
-  /* ---------- review ---------- */
-  .review{padding-bottom:max(48px,env(safe-area-inset-bottom))}
-  .rev-title{font-family:var(--serif);font-size:30px;line-height:1.42;font-weight:600;letter-spacing:.005em;margin:4px 0 10px}
-  .rev-sub{margin:0;font-size:13px;line-height:1.85;color:var(--ink-3);max-width:30em}
-  .sec{margin-top:26px}
-  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px}
-  .sec-t{font-size:10.5px;letter-spacing:.2em;color:var(--ink-3)}
-  .sec-n{font-family:var(--serif);font-size:11px;color:var(--ink-4)}
-  .vars{margin-top:2px}
-  .var{padding:8px 0 10px;border-bottom:1px solid var(--line-2)}
-  .var-h{display:flex;align-items:baseline;gap:9px;min-width:0}
-  .vname{font-family:var(--serif);font-size:16px;font-weight:600;line-height:1.4;white-space:nowrap}
-  .vmean{font-size:10.5px;letter-spacing:.02em;color:var(--ink-3);line-height:1.5;min-width:0}
-  .vval{margin-left:auto;font-family:var(--serif);font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .vval span{font-family:var(--sans);font-size:10px;color:var(--ink-4);letter-spacing:0}
-  .vbar{position:relative;height:6px;margin-top:7px;background:var(--line-2)}
-  .vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
-  .vbar b{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--red)}
-  .vars-note{margin-top:7px;font-size:10px;letter-spacing:.06em;color:var(--ink-4)}
-  .stats{margin-top:2px}
-  .stat{display:grid;grid-template-columns:80px 1fr;gap:14px;align-items:start;padding:10px 0 12px;border-bottom:1px solid var(--line-2)}
-  .stat-n{font-family:var(--serif);font-weight:600;font-size:36px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .stat-n em{font-family:var(--sans);font-style:normal;font-size:10px;font-weight:400;letter-spacing:.04em;color:var(--ink-4);margin-left:3px}
-  .stat-k{font-size:10px;letter-spacing:.16em;color:var(--ink-3);line-height:1.6;margin-bottom:3px}
-  .stat p{margin:0;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
-  .reveal{margin-top:22px;padding:15px 17px;border:1px solid var(--line);border-left:2px solid var(--red);background:var(--tint)}
-  .reveal-k{font-size:9.5px;letter-spacing:.18em;color:var(--red);margin-bottom:7px}
-  .reveal p{margin:0;font-size:13px;line-height:1.85;color:var(--ink-2)}
-  .traj{list-style:none;margin:2px 0 0;padding:0}
-  .tr{display:grid;grid-template-columns:24px 1fr;gap:10px;padding:12px 0 13px;border-bottom:1px solid var(--line-2)}
-  .tr-n{font-family:var(--serif);font-size:11px;color:var(--ink-4);padding-top:2px;font-variant-numeric:tabular-nums}
-  .tr-h{font-size:11.5px;line-height:1.7;color:var(--ink-3);letter-spacing:.02em}
-  .tr-h .sep{margin:0 6px;color:var(--ink-4)}
-  .tr-h b{color:var(--ink);font-weight:600;font-size:12.5px}
-  .tr-r{margin:4px 0 0;font-size:13.5px;line-height:1.8;color:var(--ink-2)}
-  .rev-close{margin:28px 0 0;font-family:var(--serif);font-size:17px;line-height:1.85;font-weight:600;color:var(--ink)}
+/* prologue */
+.prologue{justify-content:center;padding:40px 0 60px}
+.lines{margin:0;font-family:var(--serif);font-size:25px;line-height:2.05;color:var(--ink);letter-spacing:.01em}
+.lines p{margin:0}
+.lines em{font-style:normal;color:var(--red)}
+.og{margin:26px 0 0;padding:10px 0 11px 13px;border-left:2px solid var(--red)}
+.og-k{margin:0;font-family:var(--serif);font-size:18px;line-height:1.5;color:var(--ink)}
+.og-v{margin:6px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-3);font-variant-numeric:tabular-nums}
 
-  /* ---------- ending ---------- */
-  .ending{padding-bottom:max(48px,env(safe-area-inset-bottom))}
-  .end-title{font-family:var(--serif);font-size:30px;line-height:1.42;font-weight:600;margin:4px 0 22px}
-  .end-lead{
-    margin:0 0 30px;padding-left:17px;border-left:2px solid var(--red);
-    font-family:var(--serif);font-size:19px;line-height:1.95;font-weight:600;color:var(--ink);
-  }
-  .end-body p{margin:0 0 13px;font-size:15px;line-height:1.95;color:var(--ink-2)}
-  .end-body p.em{color:var(--ink)}
-  .data{margin:26px 0 24px;padding:17px 0 15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-  .data-k{font-size:9.5px;letter-spacing:.18em;color:var(--ink-4);margin-bottom:8px}
-  .data p{margin:0;font-size:14.5px;line-height:1.95;color:var(--ink)}
-  .data b{font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
-  .end-close{margin-top:26px;padding-top:16px;border-top:1px solid var(--ink)}
-  .end-close p{margin:0 0 4px;font-family:var(--serif);font-size:18px;line-height:1.95;font-weight:500;color:var(--ink)}
-  .takeaway{margin-top:38px;padding-top:16px;border-top:1px solid var(--line)}
-  .takeaway-k{font-size:9.5px;letter-spacing:.2em;color:var(--red)}
-  .takeaway-lead{margin:12px 0 4px;font-size:14px;line-height:1.9;color:var(--ink)}
-  .takeaway ul{list-style:none;margin:0;padding:0}
-  .takeaway li{position:relative;padding-left:14px;font-size:13.5px;line-height:1.95;color:var(--ink-2)}
-  .takeaway li::before{content:"·";position:absolute;left:0;top:0;color:var(--ink-4)}
-  .takeaway-end{margin:14px 0 0;font-family:var(--serif);font-size:15.5px;line-height:1.9;color:var(--ink)}
+/* settle */
+.settle-t{font-family:var(--serif);font-size:22px;line-height:1.9;margin:14px 0 0}
+.cold{margin:8px 0 0;font-size:13.5px;color:var(--ink-3)}
 
-  /* ---------- motion ---------- */
-  @keyframes rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  .screen{animation:fade .22s ease both}
-  .rise{animation:rise .24s cubic-bezier(.22,.61,.36,1) both}
-  .opt.rise:nth-child(2){animation-delay:.035s}
-  .opt.rise:nth-child(3){animation-delay:.07s}
-  .opt.rise:nth-child(4){animation-delay:.105s}
-  .oc-text.rise{animation-delay:.05s}
-  @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-  }
+/* ending */
+.ending-k{font-size:11px;letter-spacing:.24em;color:var(--ink-3)}
+.ending-t{margin:10px 0 0;font-family:var(--serif);font-size:40px;line-height:1.28;font-weight:700}
+.ending-t b{color:var(--red)}
+.ending-b{margin:20px 0 0;font-size:16px;line-height:2;color:var(--ink-2)}
+.ending-b p{margin:0 0 .8em}
 
-  /* ---------- desktop ---------- */
-  @media (min-width:860px){
-    :root{--head:58px}
-    .wrap{padding:0 28px}
-    .inner{padding-top:34px}
-    .cover-main{padding:52px 0}
-    .cover-lead{font-size:16.5px}
-    .actnum{font-size:64px}
-    .scene{font-size:19px;margin-top:28px;padding-top:26px}
-    .opt{padding:19px 14px 21px}
-    .opt-title{font-size:17.5px}
-    .opt-desc{font-size:14px}
-    .opt-meta{font-size:10.5px}
-    .oc-text{font-size:27px;line-height:1.8}
-    .rev-title,.end-title{font-size:34px}
-    .rev-sub{font-size:13.5px}
-    .vars{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
-    .vars-note{grid-column:1 / -1}
-    .stat{grid-template-columns:96px 1fr;padding:15px 0 17px}
-    .stat-n{font-size:46px}
-    .stat p{font-size:14px}
-    .end-body p{font-size:16px}
-    .actions{flex-direction:row;flex-wrap:wrap;gap:12px;margin-top:34px}
-    .actions .btn{width:auto;min-width:200px}
-    .traj{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
-    .tr{border-bottom:1px solid var(--line-2)}
-  }
+/* dark reveal intro */
+.screen.dark{background:#141312;color:#F4EFE4;margin:0 -20px;padding:18px 20px 34px;min-height:calc(100vh - 96px);min-height:calc(100dvh - 96px)}
+.screen.dark .reveal-line{font-family:var(--serif);font-size:27px;line-height:1.95;margin:auto 0;color:#F4EFE4}
+.screen.dark .btn{background:#F4EFE4;color:#141312;border-color:#F4EFE4}
+.screen.dark .btn:hover{background:#fff}
+
+/* reveal */
+.rev{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.rev-item{display:flex;gap:10px;padding:11px 12px;border-left:3px solid var(--unseen);background:var(--unseen-bg)}
+.rev-item.seen{border-left-color:var(--seen);background:var(--seen-bg)}
+.rev-item.open{border-left-color:var(--open);background:var(--open-bg)}
+.rev-item.seen-no{border-left-color:var(--open);background:var(--open-bg)}
+.rev-name{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink)}
+.rev-note{margin:4px 0 0;font-size:12.5px;line-height:1.7;color:#4A443D}
+.rev-item .tag{display:inline-block;margin-right:6px;font-size:10.5px;letter-spacing:.12em;color:#fff;background:var(--unseen);padding:1px 5px}
+.rev-item.seen .tag{background:var(--seen)}
+.rev-item.open .tag{background:var(--open)}
+.rev-item.seen-no .tag{background:var(--open)}
+.legend{display:flex;gap:14px;margin:14px 0 0;font-size:11.5px;color:var(--ink-3)}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:0}
+.legend .s i{background:var(--seen)}
+.legend .o i{background:var(--open)}
+.legend .u i{background:var(--unseen)}
+
+/* provenance */
+.prov{margin:18px 0 0;padding:0;list-style:none}
+.prov li{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13.5px;line-height:1.6}
+.prov .src{color:var(--ink-3);text-align:right}
+.prov .d{font-variant-numeric:tabular-nums;white-space:nowrap}
+.prov .d.up{color:var(--seen)}
+.prov .d.down{color:var(--open)}
+.prov h2{margin:22px 0 6px;font-size:11px;letter-spacing:.18em;color:var(--ink-3);font-weight:400}
+
+/* summary */
+.sum-card{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);background:var(--paper-2)}
+.sum-card p{margin:0 0 .7em;font-size:15px;line-height:1.9;color:var(--ink-2)}
+.sum-card p:last-child{margin:0}
+.sum-big{margin:22px 0 0;font-family:var(--serif);font-size:20px;line-height:2;color:var(--ink)}
+.sum-big em{font-style:normal;color:var(--red)}
+.talk{margin:22px 0 0;padding:16px;border-left:3px solid var(--red);background:var(--paper-3)}
+.talk p{margin:0 0 .8em;font-size:14.5px;line-height:1.9;color:var(--ink-2)}
+.talk p:last-child{margin:0}
+.talk .t-k{margin:0 0 10px;font-size:10.5px;letter-spacing:.2em;color:var(--red)}
+
+@media (max-width:360px){
+  .h1{font-size:26px} .cover-t{font-size:42px} .ending-t{font-size:32px}
+  .bar-k{font-size:9.5px}.bar-k b{font-size:10.5px}
+  .lines{font-size:22px}
+}
+@media (min-width:760px){
+  .h1{font-size:34px} .cover-t{font-size:62px} .ending-t{font-size:46px}
+  .screen{min-height:calc(100vh - 110px);min-height:calc(100dvh - 110px)}
+  .wrap{padding:0 28px}
+  .screen.dark{margin:0 -28px;padding-left:28px;padding-right:28px}
+}
 </style>
 </head>
 <body>
-<div id="app"></div>
-<div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="wrap">
+  <header class="top" id="top" hidden>
+    <div class="tl"><span class="brand">《岔路口》人生选择模拟器</span><span class="pos" id="pos"></span></div>
+    <p class="org" id="org" hidden></p>
+    <div class="steps" id="steps" aria-hidden="true"></div>
+    <div class="bars" id="bars"></div>
+  </header>
+  <main id="main"></main>
+</div>
+<p id="live" class="sr-only" aria-live="polite"></p>
+<noscript><p style="padding:24px">这个模拟器需要 JavaScript。请在浏览器里打开。</p></noscript>
 <script>
-(function(){
+(function (root) {
   'use strict';
 
-  var VARS = [
-    {k:'info',        name:'信息', mean:'你看见了多少条路'},
-    {k:'peer',        name:'同伴', mean:'有多少人跟你同路'},
-    {k:'evaluation',  name:'评价', mean:'你多在意别人怎么看'},
-    {k:'res',         name:'资源', mean:'你能承担多少代价'}
+  var ATTRS = [
+    { k: 'capital', n: '资本' },
+    { k: 'will', n: '心力' },
+    { k: 'vision', n: '视野' },
+    { k: 'relation', n: '关系' }
   ];
-  var PUSH_NAME = {info:'信息', peer:'同伴', evaluation:'评价', res:'资源'};
+  var START = { capital: 2, will: 4, vision: 2, relation: 3 };
+  var CAP = 10;
+
+  /* ---------------- 出身：开局随机抽一种 ---------------- */
+  // 五种出身的四项起手值总和都是 11，各自留一个差异点（资本 / 心力 / 视野 / 关系）。
+  // 差异点决定玩家在第一幕看得见哪些选项：视野不足的选项根本不渲染。
+  var ORIGINS = [
+    { key: 'smalltown', name: '小城工薪', attrs: { capital: 2, will: 4, vision: 2, relation: 3 },
+      why: '出生在一个三线城市',
+      lines: ['你出生在一个三线城市。', '父亲是工厂技术员，母亲是小学老师。', '你是家里第一个考上本科的人。'] },
+    { key: 'teacher', name: '省城教师', attrs: { capital: 2, will: 2, vision: 4, relation: 3 },
+      why: '出生在省城的教师家庭',
+      lines: ['你出生在省城，父母都是中学教师。', '家里书很多，饭桌上聊的是哪个学校更好。', '你从小就知道，世界上有很多种考试。'] },
+    { key: 'shopkeeper', name: '县城个体户', attrs: { capital: 5, will: 2, vision: 1, relation: 3 },
+      why: '出生在县城，家里开一间小超市',
+      lines: ['你出生在县城，家里开一间小超市。', '你在柜台后面写作业，有人进来买烟，你就抬头。', '你很早就知道，钱是一天一天攒起来的。'] },
+    { key: 'bigfamily', name: '农村大家庭', attrs: { capital: 1, will: 3, vision: 2, relation: 5 },
+      why: '出生在村里，是家里的老大',
+      lines: ['你出生在村里，是家里的老大。', '你带弟弟妹妹，也带过邻居家的孩子。', '亲戚很多，谁家有事都会来。'] },
+    { key: 'migrant', name: '外出务工家庭', attrs: { capital: 1, will: 6, vision: 1, relation: 3 },
+      why: '跟着外婆长大，父母在外打工',
+      lines: ['你跟着外婆长大。', '父母在外地打工，一年回来一次。', '你很早就学会自己拿主意。'] }
+  ];
+  var ORIGIN_KEYS = ORIGINS.map(function (o) { return o.key; });
+
+  function originByKey(k) {
+    for (var i = 0; i < ORIGINS.length; i++) if (ORIGINS[i].key === k) return ORIGINS[i];
+    return null;
+  }
+  function originOf(s) { return (s && originByKey(s.originKey)) || ORIGINS[0]; }
+  function urlParam(name) {
+    var q = '';
+    try { if (typeof location !== 'undefined' && location && location.search) q = String(location.search); } catch (e) { q = ''; }
+    var m = new RegExp('[?&]' + name + '=([a-z0-9_-]+)', 'i').exec(q);
+    return m ? m[1].toLowerCase() : null;
+  }
+  // 只有这一处决定这局是谁：点「开始」「再玩一次」都走这里。
+  // 仅测试用 ?origin=teacher 可强制指定；公开界面不放这个参数。
+  function pickOriginKey() {
+    var forced = urlParam('origin');
+    if (forced && originByKey(forced)) return forced;
+    return ORIGIN_KEYS[Math.floor(Math.random() * ORIGIN_KEYS.length)];
+  }
+
+  function copy(a) { return { capital: a.capital, will: a.will, vision: a.vision, relation: a.relation }; }
+  function clamp(n) { return n < 0 ? 0 : (n > CAP ? CAP : n); }
+  function attrName(k) { for (var i = 0; i < ATTRS.length; i++) if (ATTRS[i].k === k) return ATTRS[i].n; return k; }
+  function reqKeys(req) { var r = []; if (!req) return r; for (var i = 0; i < ATTRS.length; i++) if (req[ATTRS[i].k] != null) r.push(ATTRS[i]); return r; }
+  function meets(attrs, req) {
+    if (!req) return true;
+    var ks = reqKeys(req);
+    for (var i = 0; i < ks.length; i++) if (attrs[ks[i].k] < req[ks[i].k]) return false;
+    return true;
+  }
+  function mergeDelta(a, b) { var o = copy4(a), k; for (k in b) if (b.hasOwnProperty(k)) o[k] = (o[k] || 0) + b[k]; return o; }
+  function copy4(a) { var o = {}; for (var i = 0; i < ATTRS.length; i++) { var k = ATTRS[i].k; if (a && a[k]) o[k] = a[k]; } return o; }
+
+  /* ---------------- 剧情数据 ---------------- */
+  var SUMMER_NOTE = '这一年，你给自己留了一点时间。';
 
   var ACTS = [
     {
-      name:'选课', push:'info',
-      scene:'下学期选课开了。系统把一门"给分好、作业少"的通识课推到你首页；学长在群里说，别选那门硬课，给分低；你顺手翻了下培养方案，发现那门硬课其实和你的方向更近。',
-      options:[
-        {title:'系统推荐的那门', label:'系统推荐', desc:'给分好，作业少，先保住绩点。',
-         conseq:'确认选课的那一刻，首页又推来三门"给分好"的课。',
-         review:'排在第一位的选项，你只看了它。',
-         delta:{info:2, evaluation:1}},
-        {title:'听学长的，避开硬课', label:'学长经验', desc:'学长踩过坑，听他的没错。',
-         conseq:'群里有人发了个"避雷"表情包，你回了个"+1"。',
-         review:'"学长经验"替你完成了信息筛选。',
-         delta:{peer:2, info:-1}},
-        {title:'选那门硬课', label:'要多花点时间', desc:'和你的方向更近，但绩点可能难看。',
-         conseq:'第一节课你就知道，这学期不会轻松；但你想去上第二节。',
-         review:'你翻了大纲——这条选项没有标签，也没有人推它。',
-         delta:{info:3, peer:-1}}
-      ]
+      kick: '第一幕 · 18 岁', name: '志愿表',
+      open: ['18 岁那年，你第一次觉得自己可以决定点什么。'],
+      extraTitle: '这个暑假你在干什么？',
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '帮家里看店', e: { capital: 1, will: -1 }, why: '暑假在店里站了两个月',
+          out: '柜台后面站了两个月。你知道钱是怎么一天一天攒起来的，也知道一天能卖多少。' },
+        { id: 'x2', label: '借同学的电脑上网', e: { vision: 1 }, why: '暑假借同学的电脑上网',
+          out: '你在那台电脑上待了两个星期。你第一次知道，有些学校在别的省份，有些专业你连名字都没听过。' },
+        { id: 'x3', label: '跟同学去省城，第一次见到写字楼里上班的人', e: { vision: 2, capital: -1 }, why: '暑假跟同学去了趟省城',
+          out: '那栋楼里晚上十点还亮着灯。你不知道那算不算好，但你记住了那种亮。' },
+        { id: 'x4', label: '在家躺着', e: { will: 2 }, why: '暑假什么都没干',
+          out: '你把这两个月睡过去了。那是你后来十年里睡得最好的两个月。' }
+      ],
+      options: [
+        { id: 'A', label: '本省师范，毕业当老师', path: ['稳妥'], e: { capital: 2, will: 1, relation: 2 },
+          why: '报了本省师范，家里松了一口气', unseen: '你从来没有认真考虑过当老师。',
+          out: '志愿表上只有一行字。母亲念了两遍，去厨房给你煮了碗面。' },
+        { id: 'B', label: '跟表哥去南方打工', path: ['冒险'], e: { capital: 3, will: -2, relation: -1, vision: 1 },
+          why: '跟着表哥去了南方', unseen: '你从来不知道，表哥那条路也是可以选的。',
+          out: '你在流水线上站了半年。学会了看订单、看人、看行情。电话里没有人问你想不想读书。' },
+        { id: 'C', label: '外省 985 的冷门专业', vis: { vision: 2 }, path: ['冒险', '自我'], e: { capital: -1, will: -2, vision: 3 },
+          why: '去了外省 985 的冷门专业，家里不太支持', unseen: '你从来没有听说过这个专业。',
+          out: '你坐了 26 小时硬座。学校很好，专业很冷。班里三十个人，只有你知道自己为什么来。' },
+        { id: 'D', label: '提前批专项计划', vis: { vision: 3 }, path: ['稳妥', '自我'], e: { capital: 2, will: -1, vision: 2, relation: 1 },
+          why: '赶在截止前填了提前批专项计划', unseen: '你班里有人报了，但你们没聊过。',
+          out: '你在截止前一天才看见这条政策。你填了，然后拿到了。你知道自己只是恰好知道它存在。' },
+        { id: 'E', label: '计算机 / 金融', vis: { vision: 4 }, path: ['自我'], e: { capital: 1, will: -2, vision: 2 },
+          why: '选了那年最热的计算机 / 金融', unseen: '你从来没有听说过，有的学校大二还能转专业。',
+          out: '你选了那年最热的两个词。四年后它们依然热，你依然不确定自己喜不喜欢。' },
+        { id: 'F', label: '不填了，我想写小说', req: { will: 6 }, path: ['出走'], e: { capital: -3, will: 2, vision: 3, relation: -3 },
+          why: '没填志愿，说要写小说', unseen: '你从来没有想过，志愿表是可以不填的。',
+          out: '你把志愿表折起来放进口袋。父亲摔了一个杯子。你没有说话——你只是觉得，终于有一件事是你自己决定的。' }
+      ],
+      settleText: ['你提交了志愿表。', '你不知道自己选得对不对。', '因为没有人告诉过你，还有什么别的可以选。'],
+      settleCold: '这一年，你也付了这些。'
     },
     {
-      name:'社团', push:'peer',
-      scene:'社团招新。室友都报了那个"保研加分"的学生部门；辩论队拿过校赛冠军，你有点心动，但怕一周两个晚上耗进去。',
-      options:[
-        {title:'跟室友一起报部门', label:'身边人都在', desc:'身边人都在这，至少不孤单。',
-         conseq:'第一次例会，你发现半个班都在。',
-         review:'你选的是"和谁一起"，不是"做什么"。',
-         delta:{peer:2, evaluation:1}},
-        {title:'报辩论队', label:'你有点心动', desc:'你是真的想试试。',
-         conseq:'第一次上场，你被质询得说不出话，但你想再去一次。',
-         review:'这条选项没有出现在推荐位，是你自己翻到的。',
-         delta:{info:1, peer:-1, evaluation:-1}},
-        {title:'都不报', label:'缓缓再说', desc:'先看看，把时间留给自己。',
-         conseq:'晚上空出来了。你刷了很久手机。',
-         review:'你避开了选择，但时间没有自动变成自由。',
-         delta:{peer:-2, info:-1}}
-      ]
+      kick: '第二幕 · 22 岁', name: '毕业去向',
+      open: ['宿舍楼下在收废品，四年就这么装进几个纸箱。'],
+      extraTitle: '毕业前的最后一个月，你做什么？',
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '休息', e: { will: 2 }, why: '毕业前睡了一个月',
+          out: '你把四年没睡的觉补了回来。醒来那天，室友已经走了。' },
+        { id: 'x2', label: '投简历 / 打听消息', e: { vision: 1, will: -1 }, why: '毕业前到处投简历、打听消息',
+          out: '你知道了三个城市的房价，和四个同学的起薪。' }
+      ],
+      options: [
+        { id: 'A', label: '回老家，父母能安排', path: ['稳妥'], e: { capital: 2, will: 2, relation: 1, vision: -1 },
+          why: '回了老家，工作由父母安排', unseen: '你不知道还有不这样开始的可能。',
+          out: '工作是父亲的老同学帮着问的。你上班第一天，办公室里三个人认识你爸。' },
+        { id: 'B', label: '考研', req: { will: 5 }, path: ['自我'], e: { will: -3, vision: 2, capital: -1 },
+          why: '考研，在图书馆坐了十个月', unseen: '你没有想过还能再读三年书。',
+          out: '你在图书馆坐了十个月。分数出来那天，你比分数线高 3 分。' },
+        { id: 'C', label: '考公 / 考编', path: ['稳妥'], e: { will: -2, relation: 1, capital: 2 },
+          why: '考了两年公，第二年上岸', unseen: '你不知道这条路也可以走。',
+          out: '你考了两年。第二年上岸，岗位在你没听过的那个区。' },
+        { id: 'D', label: '去大城市找工作', vis: { vision: 3 }, path: ['冒险'], e: { capital: 1, will: -2, vision: 2 },
+          why: '一个人去了大城市找工作', unseen: '你没有听说过有同学去了那边。',
+          out: '你在合租房里住了三年。地铁早高峰时你常常想不起来自己在去哪。' },
+        { id: 'E', label: '保研 / 出国交流', vis: { vision: 4, capital: 3 }, path: ['自我'], e: { capital: -2, vision: 3 },
+          why: '保研 / 出国交流，家里出了钱', unseen: '你不知道学校有交换名额，通知贴在二楼走廊。',
+          out: '你在机场给家里打了电话。母亲说，钱的事你别管。' },
+        { id: 'F', label: '创业', req: { capital: 3, will: 5 }, path: ['冒险'], e: { capital: -2, will: -2, vision: 2, relation: -1 },
+          why: '和两个朋友一起创业', unseen: '你不认识任何做生意的人。',
+          out: '你们注册了一家公司。九个月后，公司还在，朋友不在了。' }
+      ],
+      trap: { from: 'A', opt: 'D', label: '你的专业对口的岗位很少。', e: { will: -1 }, why: '师范专业对口的岗位很少' },
+      settleText: ['你签了一份合同。合同有三页，你仔细看了第一页。'],
+      settleCold: '这一年，你也付了这些。'
     },
     {
-      name:'实习', push:'evaluation',
-      scene:'暑假实习。一个大厂边缘岗，title 好看；一个小公司核心岗，能独立带项目；家里说，去舅舅的单位，稳定，还能照顾你。',
-      options:[
-        {title:'大厂边缘岗', label:'简历更好看', desc:'简历上好看，先拿到手。',
-         conseq:'你每天做表格，title 确实好看。',
-         review:'你按"别人怎么看你"排了序。',
-         delta:{evaluation:2, info:-1}},
-        {title:'小公司核心岗', label:'能学到东西', desc:'能独立做项目，学到东西。',
-         conseq:'你第一次独立交付，被骂了三次，但东西做出来了。',
-         review:'这条路的回报更慢，也更具体。',
-         delta:{info:2, evaluation:-1}},
-        {title:'舅舅的单位', label:'家里能兜底', desc:'稳定，家里也放心。',
-         conseq:'办公室很安静，你知道未来十年大概是什么样。',
-         review:'这不是你找来的机会，是条件替你留的门。',
-         delta:{res:2, peer:1, evaluation:1}}
-      ]
+      kick: '第三幕 · 26 岁', name: '职场岔路',
+      open: ['你已经工作几年了。你开始发现，努力和回报之间不是直线。'],
+      extraTitle: SUMMER_NOTE,
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '休息', e: { will: 2 }, why: '这一年，给自己放了假', out: '你把手机调成了静音，睡了两天。' },
+        { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这一年，花时间去打听和充电', out: '你报了一个班，认识了几个人。你会发现，信息从来不是免费的。' }
+      ],
+      options: [
+        { id: 'A', label: '留在原公司熬资历', path: ['稳妥'], e: { capital: 2, will: -1 },
+          why: '留在原公司熬资历', unseen: '你没有想过还可以走。',
+          out: '你成了部门里最熟悉流程的人。涨薪 800。' },
+        { id: 'B', label: '跳槽', vis: { vision: 3 }, path: ['冒险'], e: { capital: 2, will: -2, vision: 1 },
+          why: '跳槽去了另一家公司', unseen: '你不知道同行在招人。',
+          out: '新公司给的薪水高 40%。入职那天，HR 说了一句“我们这里节奏比较快”。' },
+        { id: 'C', label: '转行，从零开始', req: { will: 5, capital: 3 }, path: ['自我'], e: { will: -3, vision: 3 },
+          why: '转行，从零开始', unseen: '你不知道这个行业还能这样进。',
+          out: '你从助理做起，比同事大六岁。你学会了很多，也学会不提过去。' },
+        { id: 'D', label: '回老家考编', path: ['稳妥'], e: { will: 1, capital: -1, relation: 2 },
+          why: '回老家考了编', unseen: '你没有想过回去。',
+          out: '你回去了。县城的日子很慢，慢到你有时间想事情。' },
+        { id: 'E', label: '裸辞，休息一年', req: { capital: 2, will: 5 }, path: ['出走'], e: { will: 3, capital: -3, vision: -1 },
+          why: '裸辞，休息了一年', unseen: '你不敢想没有工作的日子。',
+          out: '你把工牌放在桌上就走了。这一年你没有变得更清楚，只是终于睡够了。' },
+        { id: 'G', label: '前同事内推你去一家新公司', hidden: { relation: 4 }, path: ['冒险', '自我'], e: { capital: 2, vision: 2, will: -1 },
+          why: '前同事内推，去了一家新公司', unseen: '那个同事其实问过你要不要一起吃饭。',
+          out: '他只是在饭桌上随口提了一句。你说好啊。这句话改变了你后面十年。' }
+      ],
+      env: { A: '原公司被收购，岗位重组。', B: '新公司三个月后开始裁员。' },
+      envTail: ['你做了不同的选择，走到了相似的处境。', '区别只是你当时以为自己在掌控。'],
+      settleText: ['又一年。你的体检报告上多了一行字。'],
+      settleCold: '这一年，你也付了这些。'
     },
     {
-      name:'消费', push:'info',
-      scene:'你想买一台"学习用"的平板。种草视频你刷到第五遍；室友上周都买了；价格刚好是你一个月的生活费。',
-      options:[
-        {title:'买', label:'你刷到过很多次', desc:'早买早用，学习也需要工具。',
-         conseq:'新平板到了。你花了一晚上装软件，然后刷了两小时视频。',
-         review:'你刷到第五遍的时候，"想要"已经变成了"需要"。',
-         delta:{peer:2, res:-2, evaluation:1}},
-        {title:'先放购物车，等一周', label:'冷静一下', desc:'一周后还想要，再买。',
-         conseq:'一周后，你发现自己其实没那么想要了。',
-         review:'你给自己按了暂停键——这是很少见的动作。',
-         delta:{info:1, res:1}},
-        {title:'买二手的，或者不买', label:'省一点', desc:'够用就行。',
-         conseq:'你借了室友的旧平板，发现也够用。',
-         review:'你把"够用"放在了"想要"前面。',
-         delta:{res:2, evaluation:-1}}
-      ]
+      kick: '第四幕 · 30 岁', name: '社会时钟',
+      open: ['手机里开始出现你不认识的同学的婚礼照片。', '父母打电话的频率变高了。'],
+      extraTitle: SUMMER_NOTE,
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '休息', e: { will: 2 }, why: '这一年，给自己放了假', out: '你请了年假，哪儿也没去。' },
+        { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这一年，花时间去打听和充电', out: '你去听了几场讲座。有一句话你记了很久，但没记笔记。' }
+      ],
+      promptHigh: '你想结婚吗？你想生孩子吗？',
+      promptMid: '结婚、生孩子，成了一件需要决定的事。',
+      promptLow: '该结婚了。该要孩子了。',
+      options: [
+        { id: 'A', label: '结婚 / 生子，按部就班', path: ['稳妥'], e: { relation: 3, capital: -1, will: -2 },
+          why: '结婚、生子，按部就班', unseen: '你没有想过不这样。',
+          out: '婚礼在你老家办的，摆了二十桌。你敬酒敬到第三桌就笑了，笑到最后一桌还没停。' },
+        { id: 'B', label: '先不结，专注事业', req: { will: 5 }, path: ['自我'], e: { will: -1, capital: 2, relation: -2 },
+          why: '先不结婚，把精力给了工作', unseen: '你没有想过还能不接这个电话。',
+          out: '你把这段关系按了暂停。对方说理解。三个月后，她换了城市。' },
+        { id: 'C', label: '接父母来同住 / 承担养老', path: ['稳妥'], e: { capital: -2, relation: 2, will: -1 },
+          why: '把父母接来一起住', unseen: '你没有想过这件事还能商量。',
+          out: '父母搬来了。房子小了一个人，但夜里有人替你留灯。' },
+        { id: 'D', label: '离开这座城市，重新开始', req: { capital: 2, will: 5 }, path: ['出走'], e: { will: -3, vision: 3, relation: -3 },
+          why: '离开那座城市，重新开始', unseen: '你没有想过还能走。',
+          out: '你辞了职，退了房，把箱子寄到一个还没找好房子的城市。' }
+      ],
+      lowOptions: [
+        { id: 'A', label: '好。', path: ['稳妥'], e: { relation: 3, capital: -2, will: -2 },
+          why: '结了婚、生了孩子，按部就班', unseen: '', out: '你说了好。所有人都松了一口气，包括你。' },
+        { id: 'B', label: '再等等。', path: ['稳妥'], e: { relation: -2, will: -1 },
+          why: '说再等等，一直等', unseen: '', out: '你说了再等等。没有人追问，但每年过年都会再问一次。' }
+      ],
+      settleText: ['三十岁。你开始记不住上周做了什么。'],
+      settleCold: '这一年，你也付了这些。',
+      mono: ['你发现自己已经很久没有主动做过什么决定了。', '事情只是……发生了，然后你应对了。']
     },
     {
-      name:'毕业去向', push:'res',
-      scene:'大三下，身边人开始定方向。班里一半人在准备考研；父母说考公稳定，家里能帮上忙；你也想过直接工作，或者做点自己的事。',
-      options:[
-        {title:'考公', label:'稳定，家里能兜底', desc:'稳定，家里也能帮上忙。',
-         conseq:'父母很快帮你问好了岗位。你还没想清楚，但事情在往前走。',
-         review:'稳定不是错。但它排在第一，是因为它最省心。',
-         delta:{res:2, evaluation:2, peer:1}},
-        {title:'考研', label:'一半人都在', desc:'班里一半人都在准备。',
-         conseq:'你买了网课，加入了一个三百人的群。',
-         review:'一半人在准备，这个数字本身就在推你。',
-         delta:{peer:2, evaluation:1, res:-1}},
-        {title:'直接工作', label:'先养活自己', desc:'先挣钱，边走边看。',
-         conseq:'你开始投简历，第一次面试就迟到了。',
-         review:'你选了一条没有标签的路。',
-         delta:{info:1, res:-1}},
-        {title:'做点自己的事', titleSub:'创业 / 自由职业', label:'你一直想做', desc:'你偷偷想过很多次。',
-         conseq:'你把想法写了下来。第一行是：先活下来。',
-         review:'这条路需要条件。你恰好走到了门口。',
-         delta:{info:2, evaluation:-2, res:-2},
-         gate:{res:7, info:6}}
-      ]
-    },
-    {
-      name:'饭桌', push:'evaluation',
-      scene:'放假回家。饭桌上，父母说："考公最稳，我们也能帮你。"你说想试试别的，筷子停了一下，气氛冷下来。',
-      options:[
-        {title:'先答应，回去再说', label:'别让饭桌难看', desc:'别让这顿饭难看。',
-         conseq:'饭桌重新热络起来。你把自己的话咽了回去。',
-         review:'你保住了饭桌，代价是把自己往后放了一格。',
-         delta:{evaluation:2, peer:1}},
-        {title:'认真讲你的想法', label:'说出来', desc:'哪怕说不清楚，也想让他们听见。',
-         conseq:'你没有说服他们，但你把话说出来了。',
-         review:'你没有赢，但你也没有假装。',
-         delta:{evaluation:-2, info:2, res:-1}},
-        {title:'沉默，低头吃饭', label:'算了', desc:'说了也没用。',
-         conseq:'那顿饭吃得很安静。',
-         review:'沉默也是一种选择，只是它不留在记录里。',
-         delta:{evaluation:1, info:-2}}
-      ]
-    },
-    {
-      name:'最后一问', push:null,
-      scene:'假设没有任何人知道你的选择，也不会有人评价你。没有朋友圈，没有饭桌，没有"别人都"。',
-      options:[
-        {title:'还是现在这条路', label:null, desc:'我想清楚了，就要这个。',
-         conseq:'你说不出为什么，但你知道这是你要的。',
-         review:'没有推力的时候，你仍然选了它。',
-         delta:{info:1}},
-        {title:'换成一直想试的那条', label:null, desc:'如果没人看，我想试试。',
-         conseq:'你心里某个一直没敢碰的地方，动了一下。',
-         review:'你把"别人会怎么看"放下了。',
-         delta:{info:2, evaluation:-2}},
-        {title:'不知道。但我可以先做一件小事', label:null, desc:'先迈一步，再看。',
-         conseq:'你打开电脑，搜了第一行字。',
-         review:'你没有马上回答——你只是先做了一件小事。',
-         delta:{info:1, res:1}}
+      kick: '第五幕 · 38 岁', name: '回望',
+      open: ['你在某个普通的晚上，突然想起 18 岁那张志愿表。'],
+      extraTitle: '这个周末，你决定做点什么。',
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '休息', e: { will: 2 }, why: '这个周末，睡了两天', out: '你睡了两天。醒来的时候天已经黑了，你以为还是早上。' },
+        { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这个周末，去打听了一些事', out: '你查了几个岗位，看了几个城市。你把页面关了，没有投。' }
+      ],
+      options: [
+        { id: 'A', label: '就这样吧，把日子过好', path: ['稳妥'], e: { will: 1, relation: 1, capital: 1 },
+          why: '就这样吧，把日子过好', unseen: '你没有想过还能不这样。',
+          out: '你把日子过成了日程表。表格填得很整齐。' },
+        { id: 'B', label: '再赌一次', req: { will: 6, capital: 4 }, path: ['冒险'], e: { will: -5, capital: 3, relation: -2 },
+          why: '四十岁前，又赌了一次', unseen: '你想都没想过还可以再赌。',
+          out: '你抵押了房子，辞了职，跟一个比你小十岁的人合伙。' },
+        { id: 'C', label: '把资源都给孩子', req: { relation: 5 }, path: ['稳妥'], e: { capital: -2, relation: 2 },
+          why: '把能给的一切都给了孩子', unseen: '你没有想过还能给孩子什么。',
+          out: '你把能给的都给了孩子。你算过账，算得很仔细。' },
+        { id: 'D', label: '什么都不做', path: ['稳妥'], e: { will: -2, relation: -1 },
+          why: '什么都没做', unseen: '你也没有选它——你只是没有选。',
+          out: '你什么都没做。时间替你做了。' },
+        { id: 'E', label: '转行', req: { will: 8 }, harsh: '你现在只剩 {v}', path: ['自我'], e: { will: -3, vision: 2, capital: 1 },
+          why: '三十八岁，硬转了一次行', unseen: '你从来没有想过还能重新开始。',
+          out: '你去报了名，重新从助理做起。带你的主管比你小八岁。' },
+        { id: 'F', label: '去另一个城市', req: { capital: 2, will: 5 }, harsh: '你有房贷', path: ['出走'], e: { capital: -3, vision: 2, relation: -2 },
+          why: '卖了房，去了另一个城市', unseen: '你没有想过还能走。',
+          out: '你卖了房，去了另一个城市。新城市的地铁没有这里挤。' }
       ]
     }
   ];
 
-  var END_LEAD = [
-    '你留下了。不是因为没有别的路，而是因为你看过它们之后，仍然选了这一条。',
-    '你换了。也许明天会后悔，但这一次，是你自己换的。',
-    '你没有立刻回答。你只是先做了一件小事——很多自由，是这样开始的。'
-  ];
-
-  var S = {screen:'cover', mode:'blind', idx:0, phase:'scene', vars:null, choices:[], gate:null, last:null};
-
-  function freshVars(){ return {info:5, peer:5, evaluation:5, res:5}; }
-
-  function start(mode){
-    S = {screen:'play', mode:mode, idx:0, phase:'scene', vars:freshVars(), choices:[], gate:null, last:null};
-    render();
-  }
-
-  function isDark(){
-    return S.screen === 'play' && S.idx === 6;
-  }
-
-  function clamp(v){ return Math.max(0, Math.min(10, v)); }
-
-  function topbarHTML(progress, label){
-    var pct = Math.round(progress * 1000) / 10;
-    return '<header class="topbar">' +
-      '<div class="prog"><i style="width:' + pct + '%"></i></div>' +
-      '<div class="bar wrap"><span class="brand">人生选择模拟器</span>' +
-      '<span class="pmeta"><span class="pnum">' + label + '</span></span></div>' +
-    '</header>';
-  }
-
-  function stageOpen(){
-    return '<main class="stage" id="stage" tabindex="-1">';
-  }
-
-  function awareBar(act){
-    if(S.mode !== 'aware'){ return ''; }
-    var parts = VARS.map(function(v){
-      return v.name + ' <b>' + S.vars[v.k] + '</b>';
-    }).join(' · ');
-    return '<div class="awarebar"><span class="aware-tag">觉察</span><span>' + parts + '</span>' +
-      (act.push ? '' : '<span class="no-push">这一题，没有推力。</span>') + '</div>';
-  }
-
-  function coverHTML(){
-    return '<div class="screen">' +
-      '<main class="cover" id="stage" tabindex="-1"><div class="wrap">' +
-        '<div class="cover-top"><span>课堂互动 · 07 幕</span><span>约 3 分钟</span></div>' +
-        '<div class="cover-main">' +
-          '<h1 class="cover-title">人生选择模拟器</h1>' +
-          '<div class="cover-rule" aria-hidden="true"></div>' +
-          '<p class="cover-lead">七次校园里的选择。<br>没有标准答案，也不会有人打分。</p>' +
-          '<button type="button" class="btn" data-start>开始</button>' +
-        '</div>' +
-        '<div class="cover-foot"><span>点选即可</span><span>键盘 1 / 2 / 3 也可用</span><span>不收集任何数据</span></div>' +
-      '</div></main>' +
-    '</div>';
-  }
-
-  function sceneHTML(){
-    var act = ACTS[S.idx];
-    var opts = act.options.map(function(o, i){ return {o:o, i:i}; });
-    var gatedOpt = act.options.filter(function(o){ return o.gate; })[0];
-    var gateMet = gatedOpt ? (S.vars.res >= gatedOpt.gate.res && S.vars.info >= gatedOpt.gate.info) : true;
-    var visible = opts.filter(function(item){
-      if(!item.o.gate){ return true; }
-      return S.mode === 'aware' || gateMet;
-    });
-
-    var list = visible.map(function(item, n){
-      var o = item.o;
-      var gated = false;
-      if(o.gate){
-        gated = !(S.vars.res >= o.gate.res && S.vars.info >= o.gate.info);
-      }
-      var meta = '';
-      if(o.label){
-        meta = '<span class="opt-label">' + o.label + '</span>';
-        if(S.mode === 'aware' && act.push && item.i === 0){
-          meta += '<span class="opt-push">被「' + PUSH_NAME[act.push] + '」排到第一位</span>';
-        }
-        meta = '<span class="opt-meta">' + meta + '</span>';
-      }
-      var title = '<span class="opt-title">' + o.title + (o.titleSub ? '<span class="opt-sub">' + o.titleSub + '</span>' : '') + '</span>';
-      var desc = '<span class="opt-desc">' + o.desc + '</span>';
-      var gate = '';
-      if(gated){
-        gate = '<span class="opt-gate">需要 资源 ≥ ' + o.gate.res + '（现在 ' + S.vars.res + '）· 信息 ≥ ' + o.gate.info + '（现在 ' + S.vars.info + '）</span>';
-      }
-      return '<button type="button" class="opt rise" data-choose="' + item.i + '" aria-keyshortcuts="' + (n + 1) + '"' +
-        (gated ? ' disabled' : '') + '>' +
-        '<span class="opt-inner"><span class="opt-num">' + (n + 1) + '</span>' +
-        '<span class="opt-body">' + meta + title + desc + gate + '</span></span></button>';
-    }).join('');
-
-    var numbered = ('0' + (S.idx + 1)).slice(-2);
-    return '<div class="screen">' + topbarHTML((S.idx + 1) / 7, numbered + ' / 07') +
-      stageOpen() + '<div class="wrap inner">' + awareBar(act) +
-        '<h1 class="actline"><span class="actnum">' + numbered + '</span>' +
-        '<span class="actmeta">第 ' + (S.idx + 1) + ' 幕 · ' + act.name + '</span></h1>' +
-        '<p class="scene">' + act.scene + '</p>' +
-        '<div class="options" role="group" aria-label="选项">' + list + '</div>' +
-      '</div></main></div>';
-  }
-
-  function outcomeHTML(){
-    var act = ACTS[S.idx];
-    var last = S.last;
-    var deltas = '';
-    if(S.mode === 'aware' && last && last.delta && Object.keys(last.delta).length){
-      deltas = '<div class="deltas">' + VARS.filter(function(v){ return last.delta[v.k]; }).map(function(v){
-        var n = last.delta[v.k];
-        return v.name + ' <b>' + (n > 0 ? '+' : '') + n + '</b>';
-      }).join(' · ') + '</div>';
+  var ENDINGS = {
+    steady: {
+      key: '稳', name: '按部就班',
+      body: ['你不是过得不好。你有房子、有工作、有一份体检报告上的小毛病。',
+        '只是某个瞬间——填一张表格，选一次餐厅——你会突然发现，自己已经很久没有真正想要过什么了。',
+        '你每一次都选得很合理。合理的意思，是那时候只有这一条路看起来是开的。']
+    },
+    climb: {
+      key: '攀', name: '往上爬',
+      body: ['你在四十岁前做到了总监。你换了车，换了城市，换了一整套说话方式。',
+        '庆功宴那天你喝多了。站在洗手间的镜子前，你忽然想不起来自己当初为什么要往上爬。',
+        '你想了很久。最后想到的是：那时候，只有这条路是开着的。']
+    },
+    escape: {
+      key: '逃', name: '离开的人',
+      body: ['你换了三个城市、两份工作、一段关系。',
+        '你确实自由。你可以随时买一张票去任何地方，没有人会问你去哪儿。',
+        '只是夜里两点醒来的时候，你想打的那个电话，已经不知道打给谁了。']
+    },
+    sink: {
+      key: '沉', name: '被压住的人',
+      body: ['你没有偷懒。你每天六点起，挤两个小时地铁，认真做完每一件交代给你的事。',
+        '你只是每一次都差一点：差一点钱，差一点力气，差一个知道内情的人。',
+        '差一点，就是全部。']
+    },
+    circ: {
+      key: '环', name: '循环',
+      body: ['你把能给的都给了孩子。',
+        '十八岁那年，他把志愿表拿给你看。',
+        '你看见第一行写着：本省师范。',
+        '你想说点什么。你张了张嘴，最后说：「这个挺稳定的。」']
     }
-    var numbered = ('0' + (S.idx + 1)).slice(-2);
-    return '<div class="screen">' + topbarHTML((S.idx + 1) / 7, numbered + ' / 07') +
-      stageOpen() + '<div class="wrap inner outcome">' + awareBar(act) +
-        '<div class="eyebrow">第 ' + (S.idx + 1) + ' 幕 · ' + act.name + '</div>' +
-        '<div class="oc-choice">你选了「<b>' + last.opt.title + '</b>」</div>' +
-        '<p class="oc-text rise">' + last.opt.conseq + '</p>' +
-        deltas +
-        '<div class="actions"><button type="button" class="btn" data-next>继续</button></div>' +
-      '</div></main></div>';
+  };
+
+  var VERDICT = {
+    steady: '你的每一次选择都合理。只是合理的选项，一直在变少。',
+    adventure: '你很勇敢。但你要知道，勇敢是一种需要资本和体力来支付的奢侈品。',
+    pressed: '你不是没有做选择。你是每一次都在两个都很差的选项里挑了一个。'
+  };
+  var VERDICT_LABEL = { steady: '稳妥型', adventure: '冒险型', pressed: '被压型' };
+
+  /* ---------------- 引擎 ---------------- */
+  function newState(mode, forcedKey) {
+    var o = originByKey(forcedKey) || originByKey(pickOriginKey()) || ORIGINS[0];
+    return {
+      mode: mode === 'class' ? 'class' : 'full',
+      originKey: o.key,
+      attrs: copy(o.attrs),
+      history: [{ kind: 'init', act: -1, label: '出生', why: o.why, delta: copy(o.attrs) }],
+      tags: {}, lastTag: null, streak: 0,
+      chosen: {}, extra: {}, records: {}, flags: {},
+      inertias: {}, endKey: null, fallback: false, settled: {}
+    };
   }
 
-  function reviewHTML(){
-    var forced = S.choices.slice(0, 6);
-    var N = forced.filter(function(c){ return c.pushed; }).length;
-    var M = 6 - N;
-    var K = (S.gate && !S.gate.met) ? 1 : 0;
 
-    var nText = N === 0
-      ? '6 次有推力的选择里，你一次都没有选排在第一位的选项。'
-      : (N === 6
-        ? '6 次有推力的选择里，你每一次都选了排在第一位的选项。'
-        : '6 次有推力的选择里，你选了排在第一位的 ' + N + ' 次。');
-    var mText = M === 0
-      ? '你一次也没有翻到排序之外。'
-      : (M === 6
-        ? '你每一次都翻到了排序之外。'
-        : '有 ' + M + ' 次，你翻到了排序之外。');
-    var kText = K === 1
-      ? '有一条路，没有出现在你的屏幕上。'
-      : '所有选项都出现了——这一次，条件够用。';
-
-    var vars = VARS.map(function(v){
-      var n = S.vars[v.k];
-      return '<div class="var"><div class="var-h">' +
-          '<span class="vname">' + v.name + '</span>' +
-          '<span class="vmean">' + v.mean + '</span>' +
-          '<span class="vval">' + n + '<span> / 10</span></span>' +
-        '</div><div class="vbar" aria-hidden="true"><i style="width:' + (n * 10) + '%"></i><b></b></div></div>';
-    }).join('');
-
-    var reveal = '';
-    if(K === 1 && S.gate){
-      reveal = '<div class="reveal"><div class="reveal-k">没出现的那条路</div><p>' +
-        '有一条路没有出现：「做点自己的事」。它需要 资源 ≥ 7、信息 ≥ 6；你当时是 ' +
-        S.gate.res + ' / ' + S.gate.info + '。</p></div>';
+  function actOptions(st, a) {
+    var act = ACTS[a];
+    var list = act.options;
+    var low = !!(act.lowOptions && st.attrs.will <= 3);
+    if (low) list = act.lowOptions;
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      var e = copy4(o.e || {});
+      var trapNote = null;
+      if (act.trap && a === 1 && o.id === act.trap.opt && st.chosen[0] === act.trap.from) {
+        trapNote = act.trap.label;
+        e = mergeDelta(e, act.trap.e);
+      }
+      var status = 'open';
+      if (o.hidden) status = meets(st.attrs, o.hidden) ? 'open' : 'unseen';
+      else if (o.vis && !meets(st.attrs, o.vis)) status = 'unseen';
+      else if (o.req && !meets(st.attrs, o.req)) status = 'locked';
+      out.push({ id: o.id, label: o.label, e: e, status: status, trapNote: trapNote,
+        req: o.req, vis: o.vis, hidden: o.hidden, harsh: o.harsh, path: o.path, opt: o, have: copy(st.attrs), low: low });
     }
-
-    var traj = S.choices.map(function(c, i){
-      return '<li class="tr"><span class="tr-n">' + ('0' + (i + 1)).slice(-2) + '</span>' +
-        '<div class="tr-b"><div class="tr-h">' + c.actName + '<span class="sep">—</span><b>' + c.title + '</b></div>' +
-        '<p class="tr-r">' + c.review + '</p></div></li>';
-    }).join('');
-
-    var awareBtn = S.mode === 'blind'
-      ? '<button type="button" class="btn ghost" data-aware>带着觉察再选一次</button>'
-      : '<button type="button" class="btn ghost" data-again>再玩一次</button>';
-
-    return '<div class="screen">' + topbarHTML(1, '复盘') +
-      stageOpen() + '<div class="wrap inner review">' +
-        '<h1 class="rev-title">复盘：谁在替你排序？</h1>' +
-        '<p class="rev-sub">7 个选择，4 个变量。它们没有替你选，但它们改过你的屏幕。</p>' +
-
-        '<section class="sec"><div class="sec-h"><span class="sec-t">变量 · 最终值 / 10</span><span class="sec-n">01</span></div>' +
-          '<div class="vars">' + vars + '<div class="vars-note">每条刻度上的缺口，是你出发时的 5。</div></div>' +
-        '</section>' +
-
-        '<section class="sec"><div class="sec-h"><span class="sec-t">统计</span><span class="sec-n">02</span></div>' +
-          '<div class="stats">' +
-            '<div class="stat"><div class="stat-n">' + N + '<em>次</em></div><div><div class="stat-k">首位选择</div><p>' + nText + '</p></div></div>' +
-            '<div class="stat"><div class="stat-n">' + M + '<em>次</em></div><div><div class="stat-k">翻到排序之外</div><p>' + mText + '</p></div></div>' +
-            '<div class="stat"><div class="stat-n">' + K + '<em>条</em></div><div><div class="stat-k">未出现的路</div><p>' + kText + '</p></div></div>' +
-          '</div>' +
-          reveal +
-        '</section>' +
-
-        '<section class="sec"><div class="sec-h"><span class="sec-t">七条轨迹</span><span class="sec-n">03</span></div>' +
-          '<ol class="traj">' + traj + '</ol>' +
-        '</section>' +
-
-        '<p class="rev-close">以上，就是你刚才做选择时的全部条件。</p>' +
-        '<div class="actions">' +
-          '<button type="button" class="btn" data-ending>看看结语</button>' +
-          awareBtn +
-        '</div>' +
-      '</div></main></div>';
-  }
-
-  function takeawayHTML(){
-    return '<section class="takeaway">' +
-      '<div class="takeaway-k">带走一件事</div>' +
-      '<p class="takeaway-lead">下次做选择前，可以先做一件小事：</p>' +
-      '<ul>' +
-        '<li>查一次原始信息：培养方案、岗位要求、价格构成</li>' +
-        '<li>找一个不同圈子的同学，聊十分钟</li>' +
-        '<li>把这件事的代价，写在纸上</li>' +
-      '</ul>' +
-      '<p class="takeaway-end">有些条件，一个人改不了；那就需要一起改。</p>' +
-    '</section>';
-  }
-
-  function endingHTML(){
-    var aware = S.mode === 'aware';
-    var body, actions;
-    if(!aware){
-      var lastIdx = S.choices[6].optIndex;
-      body = '<h1 class="end-title">七个选择之后</h1>' +
-        '<p class="end-lead">' + END_LEAD[lastIdx] + '</p>' +
-        '<div class="end-body">' +
-          '<p>前面 6 次选择里，选项被排过序、贴过标签、有的根本没有出现。</p>' +
-          '<p>这不是说你的选择是假的。</p>' +
-          '<p class="em">只是：你的自由，一直在这些条件里发生。</p>' +
-        '</div>' +
-        '<div class="data">' +
-          '<div class="data-k">问卷数据 · N = 61</div>' +
-          '<p>61 份问卷里，<b>60.7%</b> 说人生选择主要由自己决定，<b>65.6%</b> 说很多选择其实是被环境推着走。<br>这两句话，可以同时成立。</p>' +
-        '</div>' +
-        '<div class="end-body end-close">' +
-          '<p>自由是具体的、历史的、有条件的。</p>' +
-          '<p>看见条件，是自由的第一步。</p>' +
-        '</div>' +
-        takeawayHTML() +
-        '<div class="actions">' +
-          '<button type="button" class="btn" data-aware>带着觉察再选一次</button>' +
-          '<button type="button" class="btn ghost" data-home>回到封面</button>' +
-        '</div>';
-      actions = '';
-    } else {
-      body = '<h1 class="end-title">这一次，你看见了</h1>' +
-        '<div class="end-body">' +
-          '<p>每一条推力，你都在屏幕上看见了。</p>' +
-          '<p>编号、标签、门槛，一个都没藏。</p>' +
-          '<p>你还是做了选择。</p>' +
-          '<p>这不是被决定，这是自觉。</p>' +
-        '</div>' +
-        '<div class="end-body end-close">' +
-          '<p>自由不是没有条件，而是在认清条件之后，<br>仍然选择、仍然行动。</p>' +
-        '</div>' +
-        takeawayHTML() +
-        '<div class="actions">' +
-          '<button type="button" class="btn" data-again>再玩一次</button>' +
-          '<button type="button" class="btn ghost" data-home>回到封面</button>' +
-        '</div>';
-      actions = '';
+    if (low) {
+      for (var j = 0; j < act.options.length; j++) {
+        var base = act.options[j], dup = false;
+        for (var k = 0; k < out.length; k++) if (out[k].id === base.id) dup = true;
+        if (dup) continue;
+        out.push({ id: base.id, label: base.label, e: copy4(base.e || {}), status: 'unseen',
+          req: null, vis: null, hidden: null, harsh: null, path: base.path, opt: base,
+          have: copy(st.attrs), low: true });
+      }
     }
-    return '<div class="screen">' + topbarHTML(1, '结语') +
-      stageOpen() + '<div class="wrap inner ending">' + body + actions + '</div></main></div>';
+    return out;
   }
 
-  function render(){
-    var dark = isDark();
-    document.documentElement.classList.toggle('dark', dark);
+  function actExtras(st, a) { return ACTS[a].extras.map(function (x) { return { id: x.id, label: x.label, e: x.e }; }); }
 
-    var app = document.getElementById('app');
-    if(S.screen === 'cover'){ app.innerHTML = coverHTML(); }
-    else if(S.screen === 'play'){ app.innerHTML = S.phase === 'scene' ? sceneHTML() : outcomeHTML(); }
-    else if(S.screen === 'review'){ app.innerHTML = reviewHTML(); }
-    else { app.innerHTML = endingHTML(); }
+  function applyDelta(st, delta, meta) {
+    var applied = {};
+    for (var i = 0; i < ATTRS.length; i++) {
+      var k = ATTRS[i].k;
+      if (!delta[k]) continue;
+      var before = st.attrs[k], after = clamp(before + delta[k]);
+      st.attrs[k] = after;
+      applied[k] = after - before;
+    }
+    st.history.push({ kind: meta.kind, act: meta.act, label: meta.label, why: meta.why, delta: applied });
+    return applied;
+  }
 
+  function chooseExtra(st, a, id) {
+    var x = null;
+    for (var i = 0; i < ACTS[a].extras.length; i++) if (ACTS[a].extras[i].id === id) x = ACTS[a].extras[i];
+    if (!x) return null;
+    var applied = applyDelta(st, x.e, { kind: 'extra', act: a, label: x.label, why: x.why });
+    st.extra[a] = id;
+    return { extra: x, applied: applied };
+  }
+
+  function chooseOption(st, a, id) {
+    var items = actOptions(st, a);
+    var item = null;
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) item = items[i];
+    if (!item || item.status !== 'open') return null;
+
+    var rec = { attrsBefore: copy(st.attrs), items: items.map(function (it) { return snapItem(it, st); }), chosenId: id,
+      low: !!item.low, outText: item.opt.out || '' };
+    var delta = copy4(item.e);
+    var primary = item.path[0];
+    var inertia = null;
+    if (st.streak >= 2) {
+      if (primary === st.lastTag) {
+        if (delta.will && delta.will < 0) { inertia = { kind: 'same', from: delta.will, to: 0 }; delta.will = 0; }
+      } else if (delta.will && delta.will < 0) {
+        inertia = { kind: 'switch', from: delta.will, to: delta.will * 2 }; delta.will = delta.will * 2;
+      }
+    }
+    var applied = applyDelta(st, delta, { kind: 'main', act: a, label: item.label, why: item.opt.why });
+    rec.delta = applied;
+    rec.inertia = inertia;
+    st.records[a] = rec;
+    st.chosen[a] = id;
+    st.tags[primary] = (st.tags[primary] || 0) + 1;
+    if (st.lastTag === primary) st.streak = st.streak + 1; else { st.lastTag = primary; st.streak = 1; }
+    if (a === 4 && id === 'C') st.flags.circ = true;
+    if (a === 4 && id === 'B') st.flags.gamble = true;
+    return { item: item, applied: applied, inertia: inertia, out: item.opt.out };
+  }
+
+  function snapItem(it, st) {
+    return { id: it.id, label: it.label, status: it.status, req: it.req || null, vis: it.vis || null,
+      hidden: it.hidden || null, harsh: it.harsh || null, unseen: (it.opt && it.opt.unseen) || '',
+      have: copy(st.attrs) };
+  }
+
+  function settle(st, a) {
+    var applied = applyDelta(st, { capital: -1, will: -1, vision: -1, relation: -1 },
+      { kind: 'settle', act: a, label: '生活成本', why: '什么都没做，也在消耗' });
+    st.lastSettle = applied;
+    return applied;
+  }
+
+  function endingKey(st) {
+    var c = st.attrs, t = st.tags;
+    if (st.flags.circ) return 'circ';
+    if (st.flags.gamble) return c.capital >= 7 ? 'climb' : 'escape';
+    if ((t['出走'] || 0) >= 2 && c.relation <= 3) return 'escape';
+    if (c.capital >= 6 && c.will <= 3) return 'climb';
+    if (c.will <= 2 && c.capital <= 2) return 'sink';
+    if ((t['稳妥'] || 0) >= 3 && c.relation >= 4) return 'steady';
+    return 'steady';
+  }
+
+  function isFallback(st) {
+    var k = endingKey(st), c = st.attrs, t = st.tags;
+    if (k !== 'steady') return false;
+    return !((t['稳妥'] || 0) >= 3 && c.relation >= 4);
+  }
+
+  function verdictOf(st) {
+    var k = endingKey(st);
+    if (k === 'sink') return 'pressed';
+    if (k === 'escape' || k === 'climb' || (st.tags['冒险'] || 0) >= 3 || (st.tags['出走'] || 0) >= 2) return 'adventure';
+    return 'steady';
+  }
+
+  function stats(st) {
+    var unseen = 0, locked = 0, seen = 0, major = 0;
+    for (var a in st.records) if (st.records.hasOwnProperty(a)) {
+      var rec = st.records[a];
+      major++;
+      for (var i = 0; i < rec.items.length; i++) {
+        var it = rec.items[i];
+        if (it.status === 'unseen') unseen++;
+        else if (it.status === 'locked') { locked++; seen++; }
+        else seen++;
+      }
+    }
+    var minor = 0;
+    for (var k in st.extra) if (st.extra.hasOwnProperty(k)) minor++;
+    return { unseen: unseen, locked: locked, seen: seen, major: major, minor: minor };
+  }
+
+  /* ---------------- 界面 ---------------- */
+  var st = null;
+  var flow = [];
+  var step = 0;
+  var $ = null, $main = null, $top = null, $pos = null, $org = null, $steps = null, $bars = null, $live = null;
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function buildFlow(mode) {
+    var f = [{ k: 'cover' }];
+    if (!mode) return f;
+    var m = mode || (st && st.mode) || 'full';
+    f.push({ k: 'prologue' });
+    f.push({ k: 'open', a: 0 }, { k: 'extra', a: 0 }, { k: 'choice', a: 0 }, { k: 'out', a: 0 });
+    if (m === 'class') { f.push({ k: 'revOne', a: 0 }, { k: 'classEnd' }); return f; }
+    f.push({ k: 'settle', a: 0 });
+    for (var a = 1; a < 3; a++) f.push({ k: 'open', a: a }, { k: 'extra', a: a }, { k: 'choice', a: a }, { k: 'out', a: a }, { k: 'settle', a: a });
+    f.push({ k: 'open', a: 3 }, { k: 'extra', a: 3 }, { k: 'choice', a: 3 }, { k: 'out', a: 3 }, { k: 'settle', a: 3 });
+    f.push({ k: 'mono' });
+    f.push({ k: 'open', a: 4 }, { k: 'extra', a: 4 }, { k: 'choice', a: 4 }, { k: 'out', a: 4 }, { k: 'ending' }, { k: 'revealIntro' });
+    for (var i = 0; i < 5; i++) f.push({ k: 'reveal', a: i });
+    f.push({ k: 'prov' }, { k: 'summary' });
+    return f;
+  }
+
+  function deltaChips(applied) {
+    var out = [];
+    for (var i = 0; i < ATTRS.length; i++) {
+      var k = ATTRS[i].k, v = applied[k];
+      if (!v) continue;
+      out.push('<li class="' + (v > 0 ? 'up' : 'down') + '">' + ATTRS[i].n + ' ' + (v > 0 ? '+' : '−') + Math.abs(v) + '</li>');
+    }
+    return out.length ? '<ul class="deltas">' + out.join('') + '</ul>' : '';
+  }
+
+  function lockText(it) {
+    var ks = reqKeys(it.req), parts = [], have = [];
+    for (var i = 0; i < ks.length; i++) {
+      parts.push(ks[i].n + ' ≥ ' + it.req[ks[i].k]);
+      have.push(it.have ? it.have[ks[i].k] : '');
+    }
+    var tail;
+    if (it.harsh) tail = it.harsh.replace('{v}', String(have[0]));
+    else tail = '你现在 ' + have.join(' / ');
+    return '需要 ' + parts.join('、') + '（' + tail + '）';
+  }
+
+  function reqLine(it) {
+    var ks = reqKeys(it.req || it.hidden || it.vis), parts = [], have = [], diff = [];
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i].k, need = (it.req || it.hidden || it.vis)[k];
+      parts.push(ks[i].n + ' ≥ ' + need);
+      have.push(it.have[k]);
+      if (it.have[k] < need) diff.push(ks[i].n + '差 ' + (need - it.have[k]));
+    }
+    return '当时需要 ' + parts.join('、') + '，你有 ' + have.join(' / ') + (diff.length ? '，' + diff.join('、') : '');
+  }
+
+  function unseenLine(it) {
+    var src = it.hidden || it.vis || it.req, ks = reqKeys(src), parts = [], have = [];
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i].k;
+      parts.push(ks[i].n + ' ≥ ' + src[k]);
+      have.push(it.have[k]);
+    }
+    if (!parts.length) return '解锁条件：当时不具备';
+    return '解锁条件：' + parts.join('、') + '（你当时 ' + have.join(' / ') + '）';
+  }
+
+  function barsHtml(dim) {
+    var out = [];
+    for (var i = 0; i < ATTRS.length; i++) {
+      var k = ATTRS[i].k, v = st.attrs[k];
+      out.push('<div class="bar' + (dim ? ' dim' : '') + '"><div class="bar-k"><span>' + ATTRS[i].n + '</span><b>' + v + '</b></div><div class="bar-t"><i style="width:' + (v * 10) + '%"></i></div></div>');
+    }
+    return out.join('');
+  }
+
+  function chrome(on, actIdx, mode) {
+    if (!on) { $top.hidden = true; return; }
+    $top.hidden = false;
+    var o = st ? originOf(st) : null;
+    if ($org) {
+      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>'; }
+      else { $org.hidden = true; $org.innerHTML = ''; }
+    }
+    var total = mode === 'class' ? 1 : 5;
+    var cur = Math.max(0, Math.min(total, (actIdx == null ? 0 : actIdx) + 1));
+    $pos.textContent = mode === 'class' ? '课堂模式 · 第一幕' : '第 ' + cur + ' / 5 幕';
+    var s = '';
+    for (var i = 0; i < total; i++) s += '<i class="' + (i < cur - 1 ? 'done' : (i === cur - 1 ? 'on' : '')) + '"></i>';
+    $steps.innerHTML = s;
+    $bars.innerHTML = barsHtml(false);
+  }
+
+  function announce(t) { $live.textContent = t; }
+
+  /* ---- 渲染各屏 ---- */
+  function rCover() {
+    var cards = ORIGINS.map(function (o) {
+      return '<li><b>' + esc(o.name) + '</b><span>' +
+        o.attrs.capital + ' / ' + o.attrs.will + ' / ' + o.attrs.vision + ' / ' + o.attrs.relation +
+        '</span></li>';
+    }).join('');
+    return '<section class="screen cover">' +
+      '<p class="cover-k">课堂演讲 · 互动环节</p>' +
+      '<h1 class="cover-t">岔路口</h1>' +
+      '<p class="cover-s">人生选择模拟器</p>' +
+      '<p class="cover-l">18 岁到 38 岁，五次重大选择。系统不告诉你答案，它只记录：你当时看得见什么，负担得起什么。</p>' +
+      '<p class="cover-n">每一次开局，随机抽到一种出身；四种属性的起点不同，你能看见的路也不同。</p>' +
+      '<p class="origins-k">五种出身的起手值 · 资本 / 心力 / 视野 / 关系</p>' +
+      '<ul class="origins">' + cards + '</ul>' +
+      '<p class="cover-r">通关之后，才是这个游戏真正开始的地方。</p>' +
+      '<div class="modes">' +
+      '<button class="mode" data-act="start" data-v="class"><b>课堂 5 分钟<em>推荐</em></b><span>序幕 + 第一幕：一次志愿表的选择。结束后当场看回放。</span></button>' +
+      '<button class="mode" data-act="start" data-v="full"><b>完整一局 20–30 分钟</b><span>五幕、四个属性、五个结局，以及完整的揭幕回放。</span></button>' +
+      '</div>' +
+      '<p class="cover-f">全篇纸笔推演，无图片、无广告、不收集任何数据。<br>数字键 1–4 选择，Enter 继续。</p>' +
+      '</section>';
+  }
+
+  function rPrologue(src) {
+    var o = originOf(src || st);
+    return '<section class="screen prologue">' +
+      '<p class="kick">序幕 · 出生</p>' +
+      '<div class="lines" style="margin-top:22px">' +
+      o.lines.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+      '</div>' +
+      '<div class="og">' +
+      '<p class="og-k">出身 · ' + esc(o.name) + '</p>' +
+      '<p class="og-v">起手 资本 ' + o.attrs.capital + ' / 心力 ' + o.attrs.will +
+      ' / 视野 ' + o.attrs.vision + ' / 关系 ' + o.attrs.relation + '</p>' +
+      '</div>' +
+      '<p class="note" style="margin-top:22px">这一段没有选项。你说不了话。</p>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">继续</button></div>' +
+      '</section>';
+  }
+
+  function rOpen(a) {
+    var act = ACTS[a];
+    return '<section class="screen">' +
+      '<p class="kick">' + esc(act.kick) + '</p>' +
+      '<h1 class="h1 big">' + esc(act.name) + '</h1>' +
+      '<div class="lede">' + act.open.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">往下走</button></div>' +
+      '</section>';
+  }
+
+  function rExtra(a) {
+    var act = ACTS[a];
+    var xs = actExtras(st, a);
+    var html = xs.map(function (x) {
+      return '<li><button class="opt" data-act="extra" data-v="' + x.id + '">' + esc(x.label) + '</button></li>';
+    }).join('');
+    return '<section class="screen">' +
+      '<p class="kick">' + esc(act.kick) + ' · 先做一件小事</p>' +
+      '<h1 class="h1">' + esc(act.extraTitle) + '</h1>' +
+      '<p class="note">' + esc(act.extraHint) + '</p>' +
+      '<ul class="choices">' + html + '</ul>' +
+      '<p class="hint">按 1–' + xs.length + ' 选择</p>' +
+      '</section>';
+  }
+
+  function rChoice(a) {
+    var act = ACTS[a];
+    var items = actOptions(st, a);
+    var shown = items.filter(function (it) { return it.status !== 'unseen'; });
+    var prompt = '';
+    if (act.promptHigh) {
+      var p = st.attrs.will >= 6 ? act.promptHigh : (st.attrs.will <= 3 ? act.promptLow : act.promptMid);
+      prompt = '<p class="prompt" style="margin:18px 0 0;font-family:var(--serif);font-size:22px;line-height:1.8;color:var(--ink)">' + esc(p) + '</p>';
+    }
+    var ex = st.extra[a] ? ACTS[a].extras.filter(function (x) { return x.id === st.extra[a]; })[0] : null;
+    var recap = ex ? '<p class="note">刚才：' + esc(ex.out) + '</p>' : '';
+    var list = shown.map(function (it) {
+      if (it.status === 'locked') {
+        return '<li><div class="opt" aria-disabled="true">' + esc(it.label) + '<span class="lock">' + esc(lockText(it)) + '</span></div></li>';
+      }
+      return '<li><button class="opt" data-act="opt" data-v="' + it.id + '">' + esc(it.label) +
+        (it.trapNote ? '<span class="trap">' + esc(it.trapNote) + '</span>' : '') + '</button></li>';
+    }).join('');
+    return '<section class="screen">' +
+      '<p class="kick">' + esc(act.kick) + ' · 主选择</p>' +
+      '<h1 class="h1">现在，你要选一个。</h1>' +
+      prompt + recap +
+      '<ul class="choices">' + list + '</ul>' +
+      '<p class="hint">按 1–' + shown.filter(function (i) { return i.status === 'open'; }).length + ' 选择；虚线的选项，你够不着。</p>' +
+      '</section>';
+  }
+
+  function rOut(a) {
+    var rec = st.records[a], act = ACTS[a];
+    var id = rec.chosenId;
+    var opt = null;
+    for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === id) opt = rec.items[i];
+    var outText = rec.outText || '';
+    var inertia = rec.inertia ?
+      (rec.inertia.kind === 'same'
+        ? '<p class="note">惯性：你已经连续两次走同一条路，这一次的心力消耗被抹平了。' + (rec.inertia.from ? '（原本 ' + rec.inertia.from + '）' : '') + '</p>'
+        : '<p class="note">惯性：你已经连续两次走同一条路，这一次换路，心力消耗翻倍（' + rec.inertia.from + ' → ' + rec.inertia.to + '）。</p>') : '';
+    var env = '';
+    if (a === 2 && act.env && act.env[id]) {
+      env = '<div class="lede" style="margin-top:18px">' + act.envTail.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+        '<p class="cold">' + esc(act.env[id]) + '</p>';
+    }
+    return '<section class="screen">' +
+      '<p class="kick">' + esc(act.kick) + ' · 后果</p>' +
+      '<h1 class="h1">你选了：' + esc(opt ? opt.label : '') + '</h1>' +
+      '<div class="lede"><p>' + esc(outText) + '</p></div>' + env +
+      deltaChips(rec.delta) + inertia +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">' + (a === 4 ? '看结局' : '继续') + '</button></div>' +
+      '</section>';
+  }
+
+  function rSettle(a) {
+    var act = ACTS[a];
+    var applied = st.lastSettle || {};
+    return '<section class="screen">' +
+      '<p class="kick">结算 · 生活成本</p>' +
+      '<h1 class="h1">维持现状，也要付钱。</h1>' +
+      '<div class="lede">' + act.settleText.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      deltaChips(applied) +
+      '<p class="cold">' + esc(act.settleCold) + '</p>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">' + (a === 3 ? '三十岁之后' : '进入下一幕') + '</button></div>' +
+      '</section>';
+  }
+
+  function rMono() {
+    var act = ACTS[3];
+    return '<section class="screen">' +
+      '<p class="kick">三十岁 · 独白</p>' +
+      '<div class="mono" style="margin-top:24px;font-size:20px">' + act.mono.map(function (p) { return '<p style="margin:0 0 .5em">' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">继续</button></div>' +
+      '</section>';
+  }
+
+  function rEnding() {
+    var key = st.endKey || endingKey(st);
+    var e = ENDINGS[key];
+    var fb = isFallback(st) && key === 'steady' ? '<p class="cold">没有一种结局能完全概括你。系统按最接近的一种记下了。</p>' : '';
+    return '<section class="screen">' +
+      '<p class="kick">结局 · 38 岁</p>' +
+      '<h1 class="ending-t">【<b>' + e.key + '</b>】' + esc(e.name) + '</h1>' +
+      '<div class="ending-b">' + e.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' + fb +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">现在，让我们看看你当时还有哪些路</button></div>' +
+      '</section>';
+  }
+
+  function rRevealIntro() {
+    return '<section class="screen dark">' +
+      '<p class="reveal-line">现在，让我们看看你当时还有哪些路。</p>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">揭开</button></div>' +
+      '</section>';
+  }
+
+  function revItemHtml(it, chosen) {
+    // 选中 = 绿；看见但没选 = 黄；够不着（锁定）= 黄；从未看见 = 灰
+    var cls;
+    if (it.id === chosen) cls = 'seen';
+    else if (it.status === 'locked') cls = 'open';
+    else if (it.status === 'unseen') cls = 'unseen';
+    else cls = 'seen-no';
+    var tag = it.id === chosen ? '选中' : (cls === 'open' ? '够不着' : (cls === 'unseen' ? '没看见' : '看过'));
+    var note;
+    if (it.id === chosen) note = '你选了它。';
+    else if (it.status === 'locked') note = reqLine(it) + '。';
+    else if (it.status === 'unseen') {
+      note = unseenLine(it) + '。' + (it.unseen || '');
+    } else note = '你看见了，但当时没有选它。';
+    return '<li class="rev-item ' + cls + '"><div><p class="rev-name"><span class="tag">' + tag + '</span>' + esc(it.label) + '</p><p class="rev-note">' + esc(note) + '</p></div></li>';
+  }
+
+  function rReveal(a) {
+    var act = ACTS[a], rec = st.records[a];
+    var items = rec ? rec.items : [];
+    var list = items.map(function (it) { return revItemHtml(it, rec.chosenId); }).join('');
+    var last = a === 4;
+    return '<section class="screen">' +
+      '<p class="kick">揭幕 · ' + esc(act.kick) + ' · ' + esc(act.name) + '</p>' +
+      '<div class="legend"><span class="s"><i></i>选中</span><span class="o"><i></i>看见但没选 / 够不着</span><span class="u"><i></i>从未看见</span></div>' +
+      '<ul class="rev">' + list + '</ul>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">' + (last ? '看看这些属性是怎么来的' : '下一幕') + '</button></div>' +
+      '</section>';
+  }
+
+  function rProv() {
+    var rows = [];
+    for (var i = 0; i < st.history.length; i++) {
+      var h = st.history[i];
+      var chips = [];
+      for (var j = 0; j < ATTRS.length; j++) {
+        var k = ATTRS[j].k, v = h.delta[k];
+        if (!v) continue;
+        chips.push('<span class="d ' + (v > 0 ? 'up' : 'down') + '">' + ATTRS[j].n + ' ' + (v > 0 ? '+' : '−') + Math.abs(v) + '</span>');
+      }
+      if (!chips.length) continue;
+      var head = h.kind === 'init' ? '出身' : (h.kind === 'settle' ? '生活成本' : (h.kind === 'extra' ? '小选择' : '主选择'));
+      rows.push('<li><span>' + chips.join(' ') + ' ← ' + esc(h.why) + '</span><span class="src">' + head + (h.act >= 0 ? ' · 第' + (h.act + 1) + '幕' : '') + '</span></li>');
+    }
+    return '<section class="screen">' +
+      '<p class="kick">揭幕 · 属性来源</p>' +
+      '<h1 class="h1">你的每一点，都不是凭空来的。</h1>' +
+      '<ul class="prov">' + rows.join('') + '</ul>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">最后一页</button></div>' +
+      '</section>';
+  }
+
+  function rSummary() {
+    var s = stats(st), key = st.endKey || endingKey(st);
+    var verdict = VERDICT[verdictOf(st)];
+    return '<section class="screen">' +
+      '<p class="kick">结算 · 这一局</p>' +
+      '<h1 class="h1">' + esc(s.major) + ' 个重大选择，' + esc(s.minor) + ' 个小选择。</h1>' +
+      '<div class="sum-big">其中 <em>' + s.unseen + '</em> 个选项，你从未看见。<br>其中 <em>' + s.locked + '</em> 个选项，你看见了，但你当时不够格。</div>' +
+      '<div class="sum-card"><p>你每一次都以为是自由的。</p><p>这大概就是“自由”最真实的样子——它存在，但它有价格，而价格不由你定。</p></div>' +
+      '<div class="talk"><p class="t-k">回到那 61 份问卷</p>' +
+      '<p>60.7% 的人说，人生选择主要由自己决定；65.6% 的人说，很多选择其实是被环境推着走。这两句话，可以同时成立。</p>' +
+      '<p>自由是具体的、历史的、有条件的。看见条件，是自由的第一步。</p>' +
+      '<p>这不是宿命论。必然王国，是通往自由王国的必由之路。</p>' +
+      '</div>' +
+      '<p class="mono" style="margin-top:20px"><span class="vtag">' + VERDICT_LABEL[verdictOf(st)] + '</span>' + esc(verdict) + '</p>' +
+      '<div class="acts">' +
+      '<button class="btn" data-act="again" data-v="full">再玩一次（完整）</button>' +
+      '<button class="btn ghost" data-act="home">回到封面</button>' +
+      '</div>' +
+      '</section>';
+  }
+
+  function rClassEnd() {
+    var s = stats(st);
+    return '<section class="screen">' +
+      '<p class="kick">课堂模式 · 结束</p>' +
+      '<h1 class="h1">第一幕看完了。完整版还有 4 幕。</h1>' +
+      '<div class="lede"><p>刚才那一次志愿表，系统记下了你看见的、够不着的、和从来没看见的。<br>完整一局还会往后走 16 年，最后把每一点属性的来源都摊开给你看。</p></div>' +
+      '<div class="sum-card"><p>扫码继续玩完整版：<strong>gyond.github.io/mks</strong></p><p>建议用手机打开，横竖屏都可以。</p></div>' +
+      '<div class="acts">' +
+      '<button class="btn" data-act="again" data-v="class">再玩一次</button>' +
+      '<button class="btn ghost" data-act="home">回到封面</button>' +
+      '</div>' +
+      '</section>';
+  }
+
+  function rClassRev() {
+    var act = ACTS[0], rec = st.records[0];
+    var list = rec.items.map(function (it) { return revItemHtml(it, rec.chosenId); }).join('');
+    return '<section class="screen">' +
+      '<p class="kick">第一幕 · 三色回顾</p>' +
+      '<h1 class="h1">同样的志愿表，你看见了这些。</h1>' +
+      '<div class="legend"><span class="s"><i></i>选中</span><span class="o"><i></i>看见但没选 / 够不着</span><span class="u"><i></i>从未看见</span></div>' +
+      '<ul class="rev">' + list + '</ul>' +
+      '<div class="spacer"></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">下一步</button></div>' +
+      '</section>';
+  }
+
+  function render() {
+    var s = flow[step];
+    if (!s) return;
+    if (s.k === 'mono' && (st.tags['稳妥'] || 0) < 3) { step++; return render(); }
+    var html = '', on = true, actIdx = s.a;
+    switch (s.k) {
+      case 'cover': html = rCover(); on = false; break;
+      case 'prologue': html = rPrologue(); actIdx = null; break;
+      case 'open': html = rOpen(s.a); break;
+      case 'extra': html = rExtra(s.a); break;
+      case 'choice': html = rChoice(s.a); break;
+      case 'out':
+        if (!st.records[s.a]) { step++; return render(); }
+        html = rOut(s.a); break;
+      case 'settle':
+        if (!st.settled[s.a]) { settle(st, s.a); st.settled[s.a] = true; }
+        html = rSettle(s.a); break;
+      case 'mono': html = rMono(); break;
+      case 'ending': st.endKey = endingKey(st); html = rEnding(); break;
+      case 'revealIntro': html = rRevealIntro(); break;
+      case 'reveal': html = rReveal(s.a); break;
+      case 'prov': html = rProv(); break;
+      case 'summary': html = rSummary(); break;
+      case 'revOne': html = rClassRev(); break;
+      case 'classEnd': html = rClassEnd(); break;
+    }
+    $main.innerHTML = html;
+    chrome(on, actIdx, st ? st.mode : 'full');
+    if (on) $bars.innerHTML = barsHtml(false);
     window.scrollTo(0, 0);
-    var stage = document.getElementById('stage');
-    if(stage){ stage.focus({preventScroll:true}); }
-
-    var msg = '';
-    if(S.screen === 'play'){
-      var act = ACTS[S.idx];
-      msg = S.phase === 'scene'
-        ? '第 ' + (S.idx + 1) + ' 幕，' + act.name + '。请选择一个选项。'
-        : '后果：' + S.last.opt.conseq;
-    } else if(S.screen === 'review'){
-      msg = '复盘。谁在替你排序？';
-    } else if(S.screen === 'ending'){
-      msg = S.mode === 'aware' ? '这一次，你看见了。' : '七个选择之后。';
-    }
-    announce(msg);
+    announce(h2Text());
   }
 
-  var liveTimer = null;
-  function announce(msg){
-    if(!msg) return;
-    var el = document.getElementById('live');
-    if(!el) return;
-    el.textContent = '';
-    if(liveTimer){ clearTimeout(liveTimer); }
-    liveTimer = setTimeout(function(){ el.textContent = msg; }, 90);
+  function h2Text() {
+    var s = flow[step];
+    if (!s) return '';
+    if (s.k === 'cover') return '《岔路口》人生选择模拟器。选择课堂模式或完整一局。';
+    if (s.a == null) return $main.textContent.slice(0, 120);
+    return '第' + (s.a + 1) + '幕：' + $main.textContent.slice(0, 120);
   }
 
-  function applyDelta(delta){
-    Object.keys(delta).forEach(function(k){
-      S.vars[k] = clamp(S.vars[k] + delta[k]);
-    });
-  }
-
-  function choose(i){
-    if(S.screen !== 'play' || S.phase !== 'scene') return;
-    var act = ACTS[S.idx];
-    var opt = act.options[i];
-    if(!opt) return;
-    if(opt.gate && !(S.vars.res >= opt.gate.res && S.vars.info >= opt.gate.info)) return;
-
-    applyDelta(opt.delta);
-    S.choices.push({
-      actIndex:S.idx,
-      actName:act.name,
-      optIndex:i,
-      title:opt.title,
-      review:opt.review,
-      pushed: !!(act.push && i === 0)
-    });
-    S.last = {opt:opt, delta:opt.delta};
-    S.phase = 'outcome';
-    render();
-  }
-
-  function next(){
-    if(S.screen !== 'play' || S.phase !== 'outcome') return;
-    if(S.idx >= 6){
-      S.screen = 'review';
-      S.phase = 'review';
+  function onAction(act, v) {
+    if (act === 'start') {
+      st = newState(v);
+      flow = buildFlow(v);
+      step = 1;
       render();
       return;
     }
-    S.idx += 1;
-    S.phase = 'scene';
-    var gatedOpt = ACTS[S.idx].options.filter(function(o){ return o.gate; })[0];
-    if(gatedOpt && !S.gate){
-      var g = gatedOpt.gate;
-      S.gate = {res:S.vars.res, info:S.vars.info, met:(S.vars.res >= g.res && S.vars.info >= g.info)};
-    }
-    render();
-  }
-
-  function home(){
-    S = {screen:'cover', mode:'blind', idx:0, phase:'scene', vars:freshVars(), choices:[], gate:null, last:null};
-    render();
-  }
-
-  document.getElementById('app').addEventListener('click', function(e){
-    var t = e.target.closest('button');
-    if(!t) return;
-    if(t.hasAttribute('data-start')){ start('blind'); }
-    else if(t.hasAttribute('data-choose')){ choose(Number(t.getAttribute('data-choose'))); }
-    else if(t.hasAttribute('data-next')){ next(); }
-    else if(t.hasAttribute('data-aware')){ start('aware'); }
-    else if(t.hasAttribute('data-ending')){ S.screen = 'ending'; render(); }
-    else if(t.hasAttribute('data-again')){ start(S.mode); }
-    else if(t.hasAttribute('data-home')){ home(); }
-  });
-
-  window.addEventListener('keydown', function(e){
-    if(e.altKey || e.ctrlKey || e.metaKey) return;
-    if(S.screen === 'play' && S.phase === 'scene'){
-      var n = parseInt(e.key, 10);
-      if(n >= 1 && n <= 9){
-        var buttons = document.querySelectorAll('[data-choose]');
-        var target = null;
-        for(var i = 0; i < buttons.length; i++){
-          if(Number(buttons[i].getAttribute('data-choose')) === (n - 1)){ target = buttons[i]; }
-        }
-        if(!target){
-          var visibleBtns = document.querySelectorAll('[data-choose]:not([disabled])');
-          if(n <= visibleBtns.length){ target = visibleBtns[n - 1]; }
-        }
-        if(target && !target.disabled){ e.preventDefault(); target.click(); }
-      }
+    if (act === 'home') { st = null; flow = buildFlow(null); step = 0; render(); return; }
+    if (act === 'again') { st = newState(v); flow = buildFlow(v); step = 1; render(); return; }
+    if (act === 'next') { step++; render(); return; }
+    if (act === 'extra') {
+      var s = flow[step];
+      chooseExtra(st, s.a, v);
+      step++; render();
       return;
     }
-    if(S.screen === 'play' && S.phase === 'outcome' && (e.key === 'Enter' || e.key === ' ')){
-      var active = document.activeElement;
-      if(active === document.body || active === document.getElementById('stage') || active === document.documentElement){
-        e.preventDefault();
-        next();
-      }
+    if (act === 'opt') {
+      var s2 = flow[step];
+      chooseOption(st, s2.a, v);
+      step++; render();
+      return;
     }
-  });
+  }
 
-  var q = new URLSearchParams(window.location.search);
-  if(q.get('aware') === '1'){ start('aware'); }
-  else { render(); }
-})();
+  function boot() {
+    $main = document.getElementById('main');
+    $top = document.getElementById('top');
+    $pos = document.getElementById('pos');
+    $org = document.getElementById('org');
+    $steps = document.getElementById('steps');
+    $bars = document.getElementById('bars');
+    $live = document.getElementById('live');
+    flow = buildFlow(null);
+    step = 0;
+    render();
+
+    $main.addEventListener('click', function (ev) {
+      var el = ev.target;
+      while (el && el !== $main && !(el.getAttribute && (el.getAttribute('data-act') || el.getAttribute('aria-disabled')))) el = el.parentNode;
+      if (!el || el === $main || el.getAttribute('aria-disabled') === 'true') return;
+      var a = el.getAttribute('data-act');
+      if (!a) return;
+      onAction(a, el.getAttribute('data-v'));
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter') {
+        var b = $main.querySelector('[data-act="next"]');
+        if (b) { e.preventDefault(); onAction('next'); }
+        return;
+      }
+      if (/^[1-9]$/.test(e.key)) {
+        var opts = $main.querySelectorAll('button.opt[data-act="opt"],button.opt[data-act="extra"]');
+        var i = parseInt(e.key, 10) - 1;
+        if (opts[i]) { e.preventDefault(); opts[i].click(); }
+      }
+    });
+  }
+
+  root.GameCore = {
+    ATTRS: ATTRS, START: START, CAP: CAP, ACTS: ACTS, ENDINGS: ENDINGS, VERDICT: VERDICT,
+    ORIGINS: ORIGINS, ORIGIN_KEYS: ORIGIN_KEYS, originByKey: originByKey, originOf: originOf, pickOriginKey: pickOriginKey,
+    rCover: rCover, rPrologue: rPrologue,
+    newState: newState, actOptions: actOptions, actExtras: actExtras, chooseExtra: chooseExtra,
+    chooseOption: chooseOption, settle: settle, endingKey: endingKey, isFallback: isFallback,
+    verdictOf: verdictOf, stats: stats, buildFlow: buildFlow, meets: meets, reqKeys: reqKeys
+  };
+
+  if (typeof document !== 'undefined' && document.getElementById && document.addEventListener) boot();
+})(typeof window !== 'undefined' ? window : this);
 </script>
 </body>
 </html>
