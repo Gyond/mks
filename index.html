@@ -96,12 +96,11 @@ main{display:block}
 .cover-s{margin:6px 0 0;font-family:var(--serif);font-size:22px;color:var(--ink-2)}
 .cover-l{margin:22px 0 0;font-size:15px;line-height:1.9;color:var(--ink-2);max-width:33em}
 .cover-r{margin:18px 0 0;padding-left:13px;border-left:2px solid var(--red);font-family:var(--serif);font-size:15px;line-height:1.9;color:var(--ink-2)}
-.modes{display:flex;flex-direction:column;gap:10px;margin:26px 0 0}
-.mode{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper-2);padding:14px 16px;border-radius:2px;cursor:pointer}
-.mode:hover{border-color:var(--ink-2);background:#fff}
-.mode b{display:block;font-family:var(--serif);font-size:19px;font-weight:700}
-.mode span{display:block;margin-top:4px;font-size:13px;color:var(--ink-3)}
-.mode em{display:inline-block;margin-left:8px;font-size:11px;font-style:normal;letter-spacing:.1em;color:var(--red);vertical-align:2px}
+.entry{display:flex;flex-direction:column;gap:10px;margin:26px 0 0}
+.entry-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper-2);padding:14px 16px;border-radius:2px;cursor:pointer}
+.entry-btn:hover{border-color:var(--ink-2);background:#fff}
+.entry-btn b{display:block;font-family:var(--serif);font-size:19px;font-weight:700}
+.entry-btn span{display:block;margin-top:4px;font-size:13px;color:var(--ink-3)}
 .cover-f{margin:20px 0 0;font-size:11.5px;letter-spacing:.04em;color:var(--ghost)}
 .cover-n{margin:16px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink-3);max-width:33em}
 .origins-k{margin:14px 0 0;font-size:10.5px;letter-spacing:.14em;color:var(--ghost)}
@@ -487,10 +486,9 @@ main{display:block}
   var VERDICT_LABEL = { steady: '稳妥型', adventure: '冒险型', pressed: '被压型' };
 
   /* ---------------- 引擎 ---------------- */
-  function newState(mode, forcedKey) {
+  function newState(forcedKey) {
     var o = originByKey(forcedKey) || originByKey(pickOriginKey()) || ORIGINS[0];
     return {
-      mode: mode === 'class' ? 'class' : 'full',
       originKey: o.key,
       attrs: copy(o.attrs),
       history: [{ kind: 'init', act: -1, label: '出生', why: o.why, delta: copy(o.attrs) }],
@@ -653,14 +651,11 @@ main{display:block}
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function buildFlow(mode) {
-    var f = [{ k: 'cover' }];
-    if (!mode) return f;
-    var m = mode || (st && st.mode) || 'full';
-    f.push({ k: 'prologue' });
-    f.push({ k: 'open', a: 0 }, { k: 'extra', a: 0 }, { k: 'choice', a: 0 }, { k: 'out', a: 0 });
-    if (m === 'class') { f.push({ k: 'revOne', a: 0 }, { k: 'classEnd' }); return f; }
-    f.push({ k: 'settle', a: 0 });
+  function coverFlow() { return [{ k: 'cover' }]; }
+
+  function buildFlow() {
+    var f = [{ k: 'cover' }, { k: 'prologue' }];
+    f.push({ k: 'open', a: 0 }, { k: 'extra', a: 0 }, { k: 'choice', a: 0 }, { k: 'out', a: 0 }, { k: 'settle', a: 0 });
     for (var a = 1; a < 3; a++) f.push({ k: 'open', a: a }, { k: 'extra', a: a }, { k: 'choice', a: a }, { k: 'out', a: a }, { k: 'settle', a: a });
     f.push({ k: 'open', a: 3 }, { k: 'extra', a: 3 }, { k: 'choice', a: 3 }, { k: 'out', a: 3 }, { k: 'settle', a: 3 });
     f.push({ k: 'mono' });
@@ -723,7 +718,7 @@ main{display:block}
     return out.join('');
   }
 
-  function chrome(on, actIdx, mode) {
+  function chrome(on, actIdx) {
     if (!on) { $top.hidden = true; return; }
     $top.hidden = false;
     var o = st ? originOf(st) : null;
@@ -731,9 +726,9 @@ main{display:block}
       if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>'; }
       else { $org.hidden = true; $org.innerHTML = ''; }
     }
-    var total = mode === 'class' ? 1 : 5;
+    var total = 5;
     var cur = Math.max(0, Math.min(total, (actIdx == null ? 0 : actIdx) + 1));
-    $pos.textContent = mode === 'class' ? '课堂模式 · 第一幕' : '第 ' + cur + ' / 5 幕';
+    $pos.textContent = '第 ' + cur + ' / 5 幕';
     var s = '';
     for (var i = 0; i < total; i++) s += '<i class="' + (i < cur - 1 ? 'done' : (i === cur - 1 ? 'on' : '')) + '"></i>';
     $steps.innerHTML = s;
@@ -750,7 +745,7 @@ main{display:block}
         '</span></li>';
     }).join('');
     return '<section class="screen cover">' +
-      '<p class="cover-k">课堂演讲 · 互动环节</p>' +
+      '<p class="cover-k">演讲 · 互动环节</p>' +
       '<h1 class="cover-t">岔路口</h1>' +
       '<p class="cover-s">人生选择模拟器</p>' +
       '<p class="cover-l">18 岁到 38 岁，五次重大选择。系统不告诉你答案，它只记录：你当时看得见什么，负担得起什么。</p>' +
@@ -758,11 +753,10 @@ main{display:block}
       '<p class="origins-k">五种出身的起手值 · 资本 / 心力 / 视野 / 关系</p>' +
       '<ul class="origins">' + cards + '</ul>' +
       '<p class="cover-r">通关之后，才是这个游戏真正开始的地方。</p>' +
-      '<div class="modes">' +
-      '<button class="mode" data-act="start" data-v="class"><b>课堂 5 分钟<em>推荐</em></b><span>序幕 + 第一幕：一次志愿表的选择。结束后当场看回放。</span></button>' +
-      '<button class="mode" data-act="start" data-v="full"><b>完整一局 20–30 分钟</b><span>五幕、四个属性、五个结局，以及完整的揭幕回放。</span></button>' +
+      '<div class="entry">' +
+      '<button class="entry-btn" data-act="start" data-v="full"><b>开始这一局</b><span>一局几分钟走完：五幕、四个属性、五个结局，以及完整的揭幕回放。</span></button>' +
       '</div>' +
-      '<p class="cover-f">全篇纸笔推演，无图片、无广告、不收集任何数据。<br>数字键 1–4 选择，Enter 继续。</p>' +
+      '<p class="cover-f">全篇纸笔推演，无图片、无广告、不收集任何数据。<br>数字键 1–4 选择，Enter 继续。<br>gyond.github.io/mks</p>' +
       '</section>';
   }
 
@@ -976,36 +970,9 @@ main{display:block}
       '</div>' +
       '<p class="mono" style="margin-top:20px"><span class="vtag">' + VERDICT_LABEL[verdictOf(st)] + '</span>' + esc(verdict) + '</p>' +
       '<div class="acts">' +
-      '<button class="btn" data-act="again" data-v="full">再玩一次（完整）</button>' +
+      '<button class="btn" data-act="again">再玩一次</button>' +
       '<button class="btn ghost" data-act="home">回到封面</button>' +
       '</div>' +
-      '</section>';
-  }
-
-  function rClassEnd() {
-    var s = stats(st);
-    return '<section class="screen">' +
-      '<p class="kick">课堂模式 · 结束</p>' +
-      '<h1 class="h1">第一幕看完了。完整版还有 4 幕。</h1>' +
-      '<div class="lede"><p>刚才那一次志愿表，系统记下了你看见的、够不着的、和从来没看见的。<br>完整一局还会往后走 16 年，最后把每一点属性的来源都摊开给你看。</p></div>' +
-      '<div class="sum-card"><p>扫码继续玩完整版：<strong>gyond.github.io/mks</strong></p><p>建议用手机打开，横竖屏都可以。</p></div>' +
-      '<div class="acts">' +
-      '<button class="btn" data-act="again" data-v="class">再玩一次</button>' +
-      '<button class="btn ghost" data-act="home">回到封面</button>' +
-      '</div>' +
-      '</section>';
-  }
-
-  function rClassRev() {
-    var act = ACTS[0], rec = st.records[0];
-    var list = rec.items.map(function (it) { return revItemHtml(it, rec.chosenId); }).join('');
-    return '<section class="screen">' +
-      '<p class="kick">第一幕 · 三色回顾</p>' +
-      '<h1 class="h1">同样的志愿表，你看见了这些。</h1>' +
-      '<div class="legend"><span class="s"><i></i>选中</span><span class="o"><i></i>看见但没选 / 够不着</span><span class="u"><i></i>从未看见</span></div>' +
-      '<ul class="rev">' + list + '</ul>' +
-      '<div class="spacer"></div>' +
-      '<div class="acts"><button class="btn wide" data-act="next">下一步</button></div>' +
       '</section>';
   }
 
@@ -1032,11 +999,9 @@ main{display:block}
       case 'reveal': html = rReveal(s.a); break;
       case 'prov': html = rProv(); break;
       case 'summary': html = rSummary(); break;
-      case 'revOne': html = rClassRev(); break;
-      case 'classEnd': html = rClassEnd(); break;
     }
     $main.innerHTML = html;
-    chrome(on, actIdx, st ? st.mode : 'full');
+    chrome(on, actIdx);
     if (on) $bars.innerHTML = barsHtml(false);
     window.scrollTo(0, 0);
     announce(h2Text());
@@ -1045,7 +1010,7 @@ main{display:block}
   function h2Text() {
     var s = flow[step];
     if (!s) return '';
-    if (s.k === 'cover') return '《岔路口》人生选择模拟器。选择课堂模式或完整一局。';
+    if (s.k === 'cover') return '《岔路口》人生选择模拟器。开始这一局。';
     if (s.a == null) return $main.textContent.slice(0, 120);
     return '第' + (s.a + 1) + '幕：' + $main.textContent.slice(0, 120);
   }
@@ -1053,13 +1018,13 @@ main{display:block}
   function onAction(act, v) {
     if (act === 'start') {
       st = newState(v);
-      flow = buildFlow(v);
+      flow = buildFlow();
       step = 1;
       render();
       return;
     }
-    if (act === 'home') { st = null; flow = buildFlow(null); step = 0; render(); return; }
-    if (act === 'again') { st = newState(v); flow = buildFlow(v); step = 1; render(); return; }
+    if (act === 'home') { st = null; flow = coverFlow(); step = 0; render(); return; }
+    if (act === 'again') { st = newState(v); flow = buildFlow(); step = 1; render(); return; }
     if (act === 'next') { step++; render(); return; }
     if (act === 'extra') {
       var s = flow[step];
@@ -1083,7 +1048,7 @@ main{display:block}
     $steps = document.getElementById('steps');
     $bars = document.getElementById('bars');
     $live = document.getElementById('live');
-    flow = buildFlow(null);
+    flow = coverFlow();
     step = 0;
     render();
 
@@ -1117,7 +1082,7 @@ main{display:block}
     rCover: rCover, rPrologue: rPrologue,
     newState: newState, actOptions: actOptions, actExtras: actExtras, chooseExtra: chooseExtra,
     chooseOption: chooseOption, settle: settle, endingKey: endingKey, isFallback: isFallback,
-    verdictOf: verdictOf, stats: stats, buildFlow: buildFlow, meets: meets, reqKeys: reqKeys
+    verdictOf: verdictOf, stats: stats, buildFlow: buildFlow, coverFlow: coverFlow, meets: meets, reqKeys: reqKeys
   };
 
   if (typeof document !== 'undefined' && document.getElementById && document.addEventListener) boot();
