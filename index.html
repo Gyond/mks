@@ -103,6 +103,7 @@ main{display:block}
 .entry-btn span{display:block;margin-top:4px;font-size:13px;color:var(--ink-3)}
 .cover-f{margin:20px 0 0;font-size:11.5px;letter-spacing:.04em;color:var(--ghost)}
 .cover-n{margin:16px 0 0;font-size:13.5px;line-height:1.85;color:var(--ink-3);max-width:33em}
+.cover-hint{margin:14px 0 0;padding:9px 0 9px 12px;border-left:2px solid var(--line);font-size:12.5px;line-height:1.85;color:var(--ink-3);max-width:33em}
 .origins-k{margin:14px 0 0;font-size:10.5px;letter-spacing:.14em;color:var(--ghost)}
 .origins{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:7px 0 0;padding:0;list-style:none}
 .origins li{min-width:0;border:1px solid var(--line);background:var(--paper-2);padding:7px 10px;border-radius:2px}
@@ -172,6 +173,9 @@ main{display:block}
 .talk p{margin:0 0 .8em;font-size:14.5px;line-height:1.9;color:var(--ink-2)}
 .talk p:last-child{margin:0}
 .talk .t-k{margin:0 0 10px;font-size:10.5px;letter-spacing:.2em;color:var(--red)}
+/* 小说线：开奖结果与专属提示 */
+.sum-sub{display:block;margin-top:8px;font-family:var(--sans);font-size:13px;line-height:1.8;color:var(--ink-3);font-style:normal}
+.sum-note{margin:18px 0 0;padding:2px 0 2px 13px;border-left:2px solid var(--red);font-family:var(--serif);font-size:16px;line-height:1.95;color:var(--ink-2)}
 
 @media (max-width:360px){
   .h1{font-size:26px} .cover-t{font-size:42px} .ending-t{font-size:32px}
@@ -485,6 +489,183 @@ main{display:block}
   };
   var VERDICT_LABEL = { steady: '稳妥型', adventure: '冒险型', pressed: '被压型' };
 
+  /* ---------------- 小说线：第一幕 F 的分支 ----------------
+     第一幕选 F「不填了，我想写小说」之后，整局不再走大学毕业主线，
+     而是接 20 / 24 / 30 / 38 四幕。四幕的记录键沿用 1–4（第一幕仍是 0），
+     所以「重大选择」由 stats 自然数出 5 次；N1–N3 各一次额外行动 →「4 个小选择」。
+     24 岁开奖：一成爆火、九成扑街。写不写是玩家选的，火不火不是。 */
+  var NOVEL_HIT_RATE = 0.10;
+
+  var NOVEL_SETTLE0 = {
+    text: ['你把志愿表折起来，放进口袋。', '九月的同学群在发军训照片，你没有再看。', '你没有告诉任何人，你打算写小说。'],
+    cold: '这一年，你也付了这些。'
+  };
+
+  var NOVEL_LETTER = {
+    a: '你把稿子投了出去。三个月后，回信来了。',
+    hit: '一家出版社看中了它。首印三万册，编辑说，他们很久没见到这样的新人。',
+    flop: '退稿信写得很客气：市场有限，建议你先写点“更容易被看见”的东西。你把信折好，放回信封。'
+  };
+
+  var NOVEL_ACTS = [
+    {
+      kick: '小说线 · 20 岁', name: '第一本书', age: 20,
+      open: ['你没有去大学。九月的同学群在发军训照片，你在城中村租了一间六百块的单间。',
+        '你说你要写小说。母亲在电话里沉默了很久。'],
+      extraTitle: '动笔之前，你先做了一件小事。',
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '去书店看看什么书好卖', e: { vision: 1 }, why: '第一年，去书店看了什么书好卖', out: '你在书店站了一下午，记下了三本卖得最好的书的封面。' },
+        { id: 'x2', label: '给杂志投一篇短篇', e: { will: 1 }, why: '第一年，给杂志投了一篇短篇', out: '短篇没有回音。你给投稿建了一个表格，第一行填了日期。' },
+        { id: 'x3', label: '去便利店打零工', e: { capital: 1 }, why: '第一年，在便利店打了零工', out: '夜班一小时十八块。你在收银台后面，在便签上写人物对话。' }
+      ],
+      options: [
+        { id: 'A', label: '写自己最想写的', e: { will: 2, vision: 2, capital: -1 }, why: '第一本书，写了自己最想写的',
+          out: '你写得很快，也很穷。写完那天你把窗户推开，觉得这间屋子第一次不闷。' },
+        { id: 'B', label: '写能卖的', e: { capital: 2, vision: -1, will: -1 }, why: '第一本书，写了能卖的',
+          out: '你按榜单拆了三本畅销书的结构。过稿很顺，你却不太想把它拿给朋友看。' },
+        { id: 'C', label: '边打工边写', e: { capital: 1, will: -1, relation: -1 }, why: '第一本书，是边打工边写的',
+          out: '你每天下班写两个小时。有一阵你忘了自己在写什么，但手指还在动。' },
+        { id: 'D', label: '回家写，省房租', e: { relation: 1, capital: -1, will: 1 }, why: '回老家写了第一本书',
+          out: '你在自己原来的房间写了十个月。母亲每天端一杯水进来，什么也不问。' }
+      ],
+      outTail: '第一本书写完的时候，你 22 岁。稿子存在一个旧 U 盘里，你把它投给了三家出版社。',
+      settleText: ['二十二岁，你的同学毕业了。', '你算了一下这个月还剩多少钱。'],
+      settleCold: '这一年，你也付了这些。'
+    },
+    {
+      kick: '小说线 · 24 岁', name: '开奖', age: 24,
+      extraTitle: '消息来了之后，那个月你做了什么？',
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '睡了两天', e: { will: 2 }, why: '那个月，睡了两天', out: '你睡了两天。醒来的时候天已经黑了，你以为还是早上。' },
+        { id: 'x2', label: '去书店站一下午', e: { vision: 1, will: -1 }, why: '那个月，去书店站了一下午', out: '你把同类书翻了一遍：定价、印张、腰封上那句话，你都记住了。' }
+      ],
+      hitOptions: [
+        { id: 'A', label: '签合同，趁热写第二本', e: { capital: 3, will: -2 }, why: '签了合同，趁热写第二本',
+          out: '合同签在出版社的会议室。你数了三遍首印数，还是觉得不真实。' },
+        { id: 'B', label: '不签，按自己的节奏写', e: { will: 2, vision: 1, capital: -1 }, why: '没有签约，按自己的节奏写',
+          out: '你把合同推回去，说想再想想。编辑愣了一下，说好。' },
+        { id: 'C', label: '先停一停，想想自己为什么写', e: { vision: 2, will: 1 }, why: '停下来，想自己为什么写',
+          out: '你把那本书从头读了一遍，想找回写它时的那个自己。' },
+        { id: 'D', label: '把钱先给家里', e: { relation: 2, capital: -1 }, why: '把第一笔钱给了家里',
+          out: '你把第一笔钱转回家。母亲打电话来问：这钱哪来的。你说，写东西赚的。' }
+      ],
+      flopOptions: [
+        { id: 'A', label: '继续投下一家', e: { will: 1, capital: -1 }, why: '继续把稿子投给下一家',
+          out: '你把稿子又投了四家。有两家连回执都没有。' },
+        { id: 'B', label: '先找份工作，晚上写', e: { capital: 2, will: -1 }, why: '先找了份工作，晚上写',
+          out: '你在一家公司上班，六点下班，八点坐到桌前，写到十一点。' },
+        { id: 'C', label: '回家，听父母的', e: { relation: 2, will: -1 }, why: '回了家，听父母的',
+          out: '你回了家。父亲说，早该这样。你没有反驳。' },
+        { id: 'D', label: '把稿子锁进抽屉', e: { capital: 1, will: -1 }, flag: 'fold', why: '把稿子锁进了抽屉',
+          out: '你把稿子拖进一个叫「旧」的文件夹，然后清空了桌面。' }
+      ],
+      outTail: {
+        hit: '你继续留在写作里。合同、版税、下一本的提纲，一件一件排上了日程。',
+        flop: '你开始怀疑。不是怀疑自己写得好不好，是怀疑这件事跟你有没有关系。'
+      },
+      settleText: {
+        hit: ['二十四岁，你第一次靠写字拿到钱。', '你把它存了起来，没舍得花。'],
+        flop: ['二十四岁，你把那个文档的图标挪到了桌面右下角。', '它一直在那儿。']
+      },
+      settleCold: '这一年，你也付了这些。',
+      nextLabel: '继续'
+    },
+    {
+      kick: '小说线 · 30 岁', name: '之后', age: 30,
+      openHit: ['你有了读者、合同和一笔能撑两年的钱。', '也有人开始问你：下一本什么时候出。'],
+      openFlop: ['你在城市里换了几份工作。', '晚上回到出租屋，那个文档还开着。'],
+      extraTitle: '这一年，你给自己留了什么？',
+      extraHint: '只能做一件事。',
+      extras: [
+        { id: 'x1', label: '休息', e: { will: 2 }, why: '三十岁那年，休息了一阵', out: '你睡了很久。醒来之后，你第一次没有先看手机。' },
+        { id: 'x2', label: '打听·充电', e: { vision: 1, will: -1 }, why: '三十岁那年，到处打听、充电', out: '你见了几个人，听了几场分享。有些话你听懂了，有些话你只是记住了。' }
+      ],
+      hitOptions: [
+        { id: 'A', label: '写下一本，不重复自己', e: { vision: 2, capital: -1 }, why: '写了下一本，没重复自己',
+          out: '你写了下一本。写得比第一本慢，也比第一本诚实。' },
+        { id: 'B', label: '接影视 / 商业，先把钱赚够', e: { capital: 3, will: -2, vision: -1 }, flag: 'sell', why: '接了影视和商业，先把钱赚够',
+          out: '你接了改编，也接了两支广告。钱来得很快，你开始按合同安排时间。' },
+        { id: 'C', label: '搬回小城，安静写', e: { will: 2, relation: 1, capital: -1 }, why: '搬回小城，安静地写',
+          out: '你搬回小城，租了个带阳台的房子。每天写到下午四点，然后去买菜。' },
+        { id: 'D', label: '停下来养身体', e: { will: 2, capital: -1 }, why: '停下来养身体',
+          out: '你停了半年。医生说没什么大事，就是需要睡觉。' }
+      ],
+      flopOptions: [
+        { id: 'A', label: '在城市打工，晚上写', e: { capital: 2, will: -1, vision: 1 }, flag: 'keep', why: '在城市打工，晚上写',
+          out: '你白天上班，晚上写。一年下来，你写完了两个中篇。' },
+        { id: 'B', label: '回老家，考编 / 稳定', e: { relation: 2, capital: 1, will: -1 }, flag: 'home', why: '回老家考编，稳定下来',
+          out: '你考上了。办公室在县政府后面那栋楼，同事都知道你以前写过小说。' },
+        { id: 'C', label: '继续全职写，借钱生活', e: { will: 1, capital: -2, vision: 1 }, flag: 'keep', why: '继续全职写，借钱生活',
+          out: '你借了钱，把工作辞了。写到第三个月，你开始算还能撑多久。' },
+        { id: 'D', label: '不写了，找条活路', e: { capital: 1, will: 1 }, flag: 'fold', why: '不写了，找了条活路',
+          out: '你把写作软件卸了。那天你没有觉得难过，只是很累。' }
+      ],
+      outTail: {
+        hit: '你还在写。火过之后你才明白：能不能继续写，跟火不火是两件事。',
+        flop: '你没有火。但每天回到家，你还是会打开那个文档——有时候写两句，有时候只是看看。'
+      },
+      settleText: {
+        hit: ['三十岁，你签了第三份合同。', '你开始记不住自己写过什么。'],
+        flop: ['三十岁，你的简历上有四份工作。', '每一份都干满过一年。']
+      },
+      settleCold: '这一年，你也付了这些。'
+    },
+    {
+      kick: '小说线 · 38 岁', name: '结语', age: 38,
+      open: ['三十八岁这年，你翻出一个旧 U 盘。', '里面是那个小说。最后修改时间，停在某一天。'],
+      options: [
+        { id: 'A', label: '把旧稿从头读一遍', e: { vision: 1 }, why: '三十八岁，把旧稿从头读了一遍',
+          out: '你读了一夜。有些句子你现在写不出来了；有些句子，你现在不会那么写。' },
+        { id: 'B', label: '给第一个回信的人写封信', e: { relation: 1 }, why: '三十八岁，给第一个回信的人写了信',
+          out: '你写了三行，删了两行。最后发出去的那封只有一句：谢谢你当时回了信。' },
+        { id: 'C', label: '把 U 盘放回抽屉，去睡觉', e: { will: 1 }, why: '三十八岁，把 U 盘放回抽屉',
+          out: '你把它放回去，关了灯。第二天早上，你照常出门。' }
+      ],
+      outTail: ''
+    }
+  ];
+
+  var NOVEL_ENDINGS = {
+    novelStar: {
+      key: '写', name: '写下去的人',
+      body: ['你还在写。',
+        '你出过一本书，卖得比谁都没料到的好。有人把你的句子发在网上，有人问你是不是就是书里那个人。',
+        '你没有搬走，也没有换掉那张桌子。你只是把闹钟往前调了一小时。',
+        '火是那 10%。写下去，是你每天早上六点做的那个决定。',
+        '自由是具体的、历史的、有条件的。写不写，是你的事；能不能靠它活，不全是。'],
+      verdict: '火，是那 10%；写，是你的事。'
+    },
+    novelMachine: {
+      key: '火', name: '畅销书机器',
+      body: ['你有了钱、影视和下一本的合同。',
+        '编辑把你的名字印在封面上，字号一年比一年大。签售会排到商场门口，你在第一百本上签下同一个名字。',
+        '你写不动了。不是不会写，是每次坐下，脑子里先出现的是销量、档期和别人期待的那句话。',
+        '有一天你在洗手间的镜子前站了很久，想起 18 岁那张没填的志愿表。你当时想写的，其实不是这些。',
+        '自由是具体的、历史的、有条件的。写不写，是你的事；能不能靠它活，不全是。'],
+      verdict: '你卖得很好。只是很久没写自己想写的那句了。'
+    },
+    novelStill: {
+      key: '续', name: '还在写的人',
+      body: ['你还在写。',
+        '白天上班，晚上写。你在通勤的地铁上用手机记句子，回家再抄到电脑里。',
+        '你有过几个读者。有一个每年都会问一次：还有吗。你说有，在写。',
+        '没有火。但那个文档一直开着，最后修改时间是昨天。',
+        '自由是具体的、历史的、有条件的。写不写，是你的事；能不能靠它活，不全是。'],
+      verdict: '没有火。但文档一直开着。'
+    },
+    novelDrawer: {
+      key: '收', name: '把小说收进抽屉',
+      body: ['你把稿子收进了抽屉。',
+        '后来你找了一份稳定的工作，按时上下班，按时交社保。你过得不算差。',
+        '有一年公司年会，让每个人说一句自己的爱好。你说，以前写过一点东西。',
+        '偶尔你会想起 18 岁那张没填的志愿表。想起的时候，你正在给孩子检查作业。',
+        '自由是具体的、历史的、有条件的。写不写，是你的事；能不能靠它活，不全是。'],
+      verdict: '你没有失败。你只是把一件事，放回了抽屉里。'
+    }
+  };
+
   /* ---------------- 引擎 ---------------- */
   function newState(forcedKey) {
     var o = originByKey(forcedKey) || originByKey(pickOriginKey()) || ORIGINS[0];
@@ -494,7 +675,8 @@ main{display:block}
       history: [{ kind: 'init', act: -1, label: '出生', why: o.why, delta: copy(o.attrs) }],
       tags: {}, lastTag: null, streak: 0,
       chosen: {}, extra: {}, records: {}, flags: {},
-      inertias: {}, endKey: null, fallback: false, settled: {}
+      inertias: {}, endKey: null, fallback: false, settled: {},
+      novel: false, novelRoll: null, novelHit: null, novelDrawn: false, novelFlags: {}
     };
   }
 
@@ -641,6 +823,82 @@ main{display:block}
     return { unseen: unseen, locked: locked, seen: seen, major: major, minor: minor };
   }
 
+  /* ---------------- 小说线引擎 ----------------
+     开奖只在这一处决定 10% / 90%。测试钩子 novel=hit / novel=flop 仅用于验收，界面不出现该参数。 */
+  function novelRoll() {
+    var forced = urlParam('novel');
+    if (forced === 'hit') return 'hit';
+    if (forced === 'flop') return 'flop';
+    return Math.random() < NOVEL_HIT_RATE ? 'hit' : 'flop';
+  }
+
+  function drawNovel(st) {
+    if (st.novelDrawn) return !!st.novelHit;
+    st.novelRoll = novelRoll();
+    st.novelHit = st.novelRoll === 'hit';
+    st.novelDrawn = true;
+    return st.novelHit;
+  }
+
+  function novelActOpen(st, n) {
+    if (n === 1) { var hit = drawNovel(st); return [NOVEL_LETTER.a, hit ? NOVEL_LETTER.hit : NOVEL_LETTER.flop]; }
+    var act = NOVEL_ACTS[n];
+    if (act.openHit) return drawNovel(st) ? act.openHit : act.openFlop;
+    return act.open;
+  }
+
+  function pickLines(v, hit) {
+    if (v == null) return [];
+    if (typeof v === 'string') return v ? [v] : [];
+    if (Object.prototype.toString.call(v) === '[object Array]') return v;
+    return hit ? (v.hit || []) : (v.flop || []);
+  }
+
+  function novelOptions(st, n) {
+    var act = NOVEL_ACTS[n];
+    var list = act.options;
+    if (act.hitOptions) list = drawNovel(st) ? act.hitOptions : act.flopOptions;
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      out.push({ id: o.id, label: o.label, e: copy4(o.e || {}), status: 'open', trapNote: null,
+        req: null, vis: null, hidden: null, harsh: null, path: ['小说'], opt: o, have: copy(st.attrs), low: false });
+    }
+    return out;
+  }
+
+  function chooseNovelExtra(st, n, id) {
+    var act = NOVEL_ACTS[n], x = null;
+    for (var i = 0; i < act.extras.length; i++) if (act.extras[i].id === id) x = act.extras[i];
+    if (!x) return null;
+    var applied = applyDelta(st, x.e, { kind: 'extra', act: n + 1, label: x.label, why: x.why });
+    st.extra[n + 1] = id;
+    return { extra: x, applied: applied };
+  }
+
+  function chooseNovel(st, n, id) {
+    var items = novelOptions(st, n), item = null;
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) item = items[i];
+    if (!item || item.status !== 'open') return null;
+    var rec = { attrsBefore: copy(st.attrs),
+      items: items.map(function (it) { return snapItem(it, st); }),
+      chosenId: id, low: false, outText: item.opt.out || '' };
+    var applied = applyDelta(st, item.e, { kind: 'main', act: n + 1, label: item.label, why: item.opt.why });
+    rec.delta = applied; rec.inertia = null;
+    st.records[n + 1] = rec;
+    st.chosen[n + 1] = id;
+    if (item.opt.flag) st.novelFlags[item.opt.flag] = true;
+    return { item: item, applied: applied, inertia: null, out: rec.outText };
+  }
+
+  // 四结局判定（优先级与设计稿一致）：先看火没火，再看后来选了什么。
+  function novelEndingKey(st) {
+    var f = st.novelFlags || {};
+    if (st.novelHit) return f.sell ? 'novelMachine' : 'novelStar';
+    if (f.fold || f.home) return 'novelDrawer';
+    return 'novelStill';
+  }
+
   /* ---------------- 界面 ---------------- */
   var st = null;
   var flow = [];
@@ -653,9 +911,25 @@ main{display:block}
 
   function coverFlow() { return [{ k: 'cover' }]; }
 
-  function buildFlow() {
+  // 小说线四幕：N1 20 岁 / N2 24 岁开奖 / N3 30 岁 / N4 38 岁结语。
+  // N1–N3 各自 open → extra → choice → out → settle；N4 只 open → choice → out，然后接结局。
+  function buildNovelTail() {
+    var f = [];
+    for (var n = 0; n < 3; n++) {
+      f.push({ k: 'open', n: n }, { k: 'extra', n: n }, { k: 'choice', n: n }, { k: 'out', n: n }, { k: 'settle', n: n });
+    }
+    f.push({ k: 'open', n: 3 }, { k: 'choice', n: 3 }, { k: 'out', n: 3 });
+    f.push({ k: 'ending', n: 3 }, { k: 'revealIntro', n: 3 });
+    for (var i = 0; i < NOVEL_ACTS.length; i++) f.push({ k: 'reveal', n: i });
+    f.push({ k: 'prov', n: 3 }, { k: 'summary', n: 3 });
+    return f;
+  }
+
+  function buildFlow(state) {
+    var s0 = state || st;
     var f = [{ k: 'cover' }, { k: 'prologue' }];
     f.push({ k: 'open', a: 0 }, { k: 'extra', a: 0 }, { k: 'choice', a: 0 }, { k: 'out', a: 0 }, { k: 'settle', a: 0 });
+    if (s0 && s0.novel) return f.concat(buildNovelTail());
     for (var a = 1; a < 3; a++) f.push({ k: 'open', a: a }, { k: 'extra', a: a }, { k: 'choice', a: a }, { k: 'out', a: a }, { k: 'settle', a: a });
     f.push({ k: 'open', a: 3 }, { k: 'extra', a: 3 }, { k: 'choice', a: 3 }, { k: 'out', a: 3 }, { k: 'settle', a: 3 });
     f.push({ k: 'mono' });
@@ -664,6 +938,11 @@ main{display:block}
     f.push({ k: 'prov' }, { k: 'summary' });
     return f;
   }
+
+  // 一个屏幕属于哪一幕：正常线用 a，小说线用 n；记录键统一成 idxFor（第一幕 0，N1–N4 → 1–4）。
+  function actFor(s) { return s.n != null ? NOVEL_ACTS[s.n] : ACTS[s.a]; }
+  function idxFor(s) { return s.n != null ? s.n + 1 : s.a; }
+  function choiceItems(s) { return s.n != null ? novelOptions(st, s.n) : actOptions(st, s.a); }
 
   function deltaChips(applied) {
     var out = [];
@@ -723,7 +1002,7 @@ main{display:block}
     $top.hidden = false;
     var o = st ? originOf(st) : null;
     if ($org) {
-      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>'; }
+      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>' + (st && st.novel ? ' · 小说线' : ''); }
       else { $org.hidden = true; $org.innerHTML = ''; }
     }
     var total = 5;
@@ -750,11 +1029,12 @@ main{display:block}
       '<p class="cover-s">人生选择模拟器</p>' +
       '<p class="cover-l">18 岁到 38 岁，五次重大选择。系统不告诉你答案，它只记录：你当时看得见什么，负担得起什么。</p>' +
       '<p class="cover-n">每一次开局，随机抽到一种出身；四种属性的起点不同，你能看见的路也不同。</p>' +
+      '<p class="cover-hint">第一幕有一条小说线：心力 ≥ 6 的人，可以不填那张志愿表。</p>' +
       '<p class="origins-k">五种出身的起手值 · 资本 / 心力 / 视野 / 关系</p>' +
       '<ul class="origins">' + cards + '</ul>' +
       '<p class="cover-r">通关之后，才是这个游戏真正开始的地方。</p>' +
       '<div class="entry">' +
-      '<button class="entry-btn" data-act="start" data-v="full"><b>开始这一局</b><span>一局几分钟走完：五幕、四个属性、五个结局，以及完整的揭幕回放。</span></button>' +
+      '<button class="entry-btn" data-act="start" data-v="full"><b>开始这一局</b><span>一局几分钟走完：五幕、四个属性、五个普通结局，外加四个小说结局，以及完整的揭幕回放。</span></button>' +
       '</div>' +
       '<p class="cover-f">全篇纸笔推演，无图片、无广告、不收集任何数据。<br>数字键 1–4 选择，Enter 继续。<br>gyond.github.io/mks</p>' +
       '</section>';
@@ -778,20 +1058,22 @@ main{display:block}
       '</section>';
   }
 
-  function rOpen(a) {
-    var act = ACTS[a];
+  function rOpen(s) {
+    var act = actFor(s);
+    var lines = s.n != null ? novelActOpen(st, s.n) : act.open;
+    var label = (s.n != null && act.nextLabel) ? act.nextLabel : '往下走';
     return '<section class="screen">' +
       '<p class="kick">' + esc(act.kick) + '</p>' +
       '<h1 class="h1 big">' + esc(act.name) + '</h1>' +
-      '<div class="lede">' + act.open.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="lede">' + lines.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
       '<div class="spacer"></div>' +
-      '<div class="acts"><button class="btn wide" data-act="next">往下走</button></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">' + label + '</button></div>' +
       '</section>';
   }
 
-  function rExtra(a) {
-    var act = ACTS[a];
-    var xs = actExtras(st, a);
+  function rExtra(s) {
+    var act = actFor(s);
+    var xs = s.n != null ? act.extras : actExtras(st, s.a);
     var html = xs.map(function (x) {
       return '<li><button class="opt" data-act="extra" data-v="' + x.id + '">' + esc(x.label) + '</button></li>';
     }).join('');
@@ -804,16 +1086,17 @@ main{display:block}
       '</section>';
   }
 
-  function rChoice(a) {
-    var act = ACTS[a];
-    var items = actOptions(st, a);
+  function rChoice(s) {
+    var act = actFor(s);
+    var items = choiceItems(s);
     var shown = items.filter(function (it) { return it.status !== 'unseen'; });
     var prompt = '';
-    if (act.promptHigh) {
+    if (s.n == null && act.promptHigh) {
       var p = st.attrs.will >= 6 ? act.promptHigh : (st.attrs.will <= 3 ? act.promptLow : act.promptMid);
       prompt = '<p class="prompt" style="margin:18px 0 0;font-family:var(--serif);font-size:22px;line-height:1.8;color:var(--ink)">' + esc(p) + '</p>';
     }
-    var ex = st.extra[a] ? ACTS[a].extras.filter(function (x) { return x.id === st.extra[a]; })[0] : null;
+    var exId = st.extra[idxFor(s)];
+    var ex = exId ? act.extras.filter(function (x) { return x.id === exId; })[0] : null;
     var recap = ex ? '<p class="note">刚才：' + esc(ex.out) + '</p>' : '';
     var list = shown.map(function (it) {
       if (it.status === 'locked') {
@@ -822,51 +1105,63 @@ main{display:block}
       return '<li><button class="opt" data-act="opt" data-v="' + it.id + '">' + esc(it.label) +
         (it.trapNote ? '<span class="trap">' + esc(it.trapNote) + '</span>' : '') + '</button></li>';
     }).join('');
+    var hint = s.n != null
+      ? '按 1–' + shown.length + ' 选择。'
+      : '按 1–' + shown.filter(function (i) { return i.status === 'open'; }).length + ' 选择；虚线的选项，你够不着。';
     return '<section class="screen">' +
       '<p class="kick">' + esc(act.kick) + ' · 主选择</p>' +
       '<h1 class="h1">现在，你要选一个。</h1>' +
       prompt + recap +
       '<ul class="choices">' + list + '</ul>' +
-      '<p class="hint">按 1–' + shown.filter(function (i) { return i.status === 'open'; }).length + ' 选择；虚线的选项，你够不着。</p>' +
+      '<p class="hint">' + hint + '</p>' +
       '</section>';
   }
 
-  function rOut(a) {
-    var rec = st.records[a], act = ACTS[a];
+  function rOut(s) {
+    var idx = idxFor(s), rec = st.records[idx], act = actFor(s);
     var id = rec.chosenId;
     var opt = null;
     for (var i = 0; i < rec.items.length; i++) if (rec.items[i].id === id) opt = rec.items[i];
     var outText = rec.outText || '';
+    var tail = '';
+    if (s.n != null) {
+      var tl = pickLines(act.outTail, !!st.novelHit);
+      if (tl.length) tail = '<div class="lede" style="margin-top:18px">' + tl.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>';
+    }
     var inertia = rec.inertia ?
       (rec.inertia.kind === 'same'
         ? '<p class="note">惯性：你已经连续两次走同一条路，这一次的心力消耗被抹平了。' + (rec.inertia.from ? '（原本 ' + rec.inertia.from + '）' : '') + '</p>'
         : '<p class="note">惯性：你已经连续两次走同一条路，这一次换路，心力消耗翻倍（' + rec.inertia.from + ' → ' + rec.inertia.to + '）。</p>') : '';
     var env = '';
-    if (a === 2 && act.env && act.env[id]) {
+    if (s.n == null && s.a === 2 && act.env && act.env[id]) {
       env = '<div class="lede" style="margin-top:18px">' + act.envTail.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
         '<p class="cold">' + esc(act.env[id]) + '</p>';
     }
+    var last = s.n != null ? s.n === NOVEL_ACTS.length - 1 : s.a === 4;
     return '<section class="screen">' +
       '<p class="kick">' + esc(act.kick) + ' · 后果</p>' +
       '<h1 class="h1">你选了：' + esc(opt ? opt.label : '') + '</h1>' +
-      '<div class="lede"><p>' + esc(outText) + '</p></div>' + env +
+      '<div class="lede"><p>' + esc(outText) + '</p></div>' + env + tail +
       deltaChips(rec.delta) + inertia +
       '<div class="spacer"></div>' +
-      '<div class="acts"><button class="btn wide" data-act="next">' + (a === 4 ? '看结局' : '继续') + '</button></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">' + (last ? '看结局' : '继续') + '</button></div>' +
       '</section>';
   }
 
-  function rSettle(a) {
-    var act = ACTS[a];
+  function rSettle(s) {
+    var act = actFor(s), lines, cold, label;
+    if (s.n != null) { lines = pickLines(act.settleText, !!st.novelHit); cold = act.settleCold; label = '进入下一幕'; }
+    else if (s.a === 0 && st && st.novel) { lines = NOVEL_SETTLE0.text; cold = NOVEL_SETTLE0.cold; label = '进入下一幕'; }
+    else { lines = act.settleText; cold = act.settleCold; label = (s.a === 3 ? '三十岁之后' : '进入下一幕'); }
     var applied = st.lastSettle || {};
     return '<section class="screen">' +
       '<p class="kick">结算 · 生活成本</p>' +
       '<h1 class="h1">维持现状，也要付钱。</h1>' +
-      '<div class="lede">' + act.settleText.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      '<div class="lede">' + lines.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
       deltaChips(applied) +
-      '<p class="cold">' + esc(act.settleCold) + '</p>' +
+      '<p class="cold">' + esc(cold) + '</p>' +
       '<div class="spacer"></div>' +
-      '<div class="acts"><button class="btn wide" data-act="next">' + (a === 3 ? '三十岁之后' : '进入下一幕') + '</button></div>' +
+      '<div class="acts"><button class="btn wide" data-act="next">' + label + '</button></div>' +
       '</section>';
   }
 
@@ -881,11 +1176,12 @@ main{display:block}
   }
 
   function rEnding() {
-    var key = st.endKey || endingKey(st);
-    var e = ENDINGS[key];
-    var fb = isFallback(st) && key === 'steady' ? '<p class="cold">没有一种结局能完全概括你。系统按最接近的一种记下了。</p>' : '';
+    var novel = !!st.novel;
+    var key = st.endKey || (novel ? novelEndingKey(st) : endingKey(st));
+    var e = novel ? NOVEL_ENDINGS[key] : ENDINGS[key];
+    var fb = (!novel && isFallback(st) && key === 'steady') ? '<p class="cold">没有一种结局能完全概括你。系统按最接近的一种记下了。</p>' : '';
     return '<section class="screen">' +
-      '<p class="kick">结局 · 38 岁</p>' +
+      '<p class="kick">结局 · 38 岁' + (novel ? ' · 小说线' : '') + '</p>' +
       '<h1 class="ending-t">【<b>' + e.key + '</b>】' + esc(e.name) + '</h1>' +
       '<div class="ending-b">' + e.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' + fb +
       '<div class="spacer"></div>' +
@@ -918,11 +1214,11 @@ main{display:block}
     return '<li class="rev-item ' + cls + '"><div><p class="rev-name"><span class="tag">' + tag + '</span>' + esc(it.label) + '</p><p class="rev-note">' + esc(note) + '</p></div></li>';
   }
 
-  function rReveal(a) {
-    var act = ACTS[a], rec = st.records[a];
+  function rReveal(s) {
+    var act = actFor(s), idx = idxFor(s), rec = st.records[idx];
     var items = rec ? rec.items : [];
     var list = items.map(function (it) { return revItemHtml(it, rec.chosenId); }).join('');
-    var last = a === 4;
+    var last = s.n != null ? s.n === NOVEL_ACTS.length - 1 : s.a === 4;
     return '<section class="screen">' +
       '<p class="kick">揭幕 · ' + esc(act.kick) + ' · ' + esc(act.name) + '</p>' +
       '<div class="legend"><span class="s"><i></i>选中</span><span class="o"><i></i>看见但没选 / 够不着</span><span class="u"><i></i>从未看见</span></div>' +
@@ -956,6 +1252,7 @@ main{display:block}
   }
 
   function rSummary() {
+    if (st && st.novel) return rNovelSummary();
     var s = stats(st), key = st.endKey || endingKey(st);
     var verdict = VERDICT[verdictOf(st)];
     return '<section class="screen">' +
@@ -976,30 +1273,55 @@ main{display:block}
       '</section>';
   }
 
+  // 小说线的总结页：结局判词由「火没火 + 后来选了什么」决定，其余数字与问卷块与普通线共用。
+  function rNovelSummary() {
+    var s = stats(st), key = st.endKey || novelEndingKey(st), e = NOVEL_ENDINGS[key], hit = !!st.novelHit;
+    return '<section class="screen">' +
+      '<p class="kick">结算 · 这一局</p>' +
+      '<h1 class="h1">' + esc(s.major) + ' 个重大选择，' + esc(s.minor) + ' 个小选择。</h1>' +
+      '<div class="sum-big">这一局，你抽到了那 <em>' + (hit ? '10%' : '90%') + '</em>。' +
+      '<span class="sum-sub">' + (hit ? '十个写下去的人里，只有一个会等到这封信。' : '剩下九个，收到的是退稿信。') + '</span></div>' +
+      '<div class="sum-card"><p>你每一次都以为是自由的。</p><p>这大概就是“自由”最真实的样子——它存在，但它有价格，而价格不由你定。</p></div>' +
+      '<p class="sum-note">这条线里，你能选的是写不写；能不能火，是那 90% 里的事。</p>' +
+      '<div class="talk"><p class="t-k">回到那 61 份问卷</p>' +
+      '<p>60.7% 的人说，人生选择主要由自己决定；65.6% 的人说，很多选择其实是被环境推着走。这两句话，可以同时成立。</p>' +
+      '<p>自由是具体的、历史的、有条件的。看见条件，是自由的第一步。</p>' +
+      '<p>这不是宿命论。必然王国，是通往自由王国的必由之路。</p>' +
+      '</div>' +
+      '<p class="mono" style="margin-top:20px"><span class="vtag">小说线 · ' + esc(e.name) + '</span>' + esc(e.verdict) + '</p>' +
+      '<div class="acts">' +
+      '<button class="btn" data-act="again">再玩一次</button>' +
+      '<button class="btn ghost" data-act="home">回到封面</button>' +
+      '</div>' +
+      '</section>';
+  }
+
   function render() {
     var s = flow[step];
     if (!s) return;
     if (s.k === 'mono' && (st.tags['稳妥'] || 0) < 3) { step++; return render(); }
-    var html = '', on = true, actIdx = s.a;
+    var html = '', on = true, actIdx = s.n != null ? s.n + 1 : s.a;
     switch (s.k) {
       case 'cover': html = rCover(); on = false; break;
       case 'prologue': html = rPrologue(); actIdx = null; break;
-      case 'open': html = rOpen(s.a); break;
-      case 'extra': html = rExtra(s.a); break;
-      case 'choice': html = rChoice(s.a); break;
+      case 'open': html = rOpen(s); break;
+      case 'extra': html = rExtra(s); break;
+      case 'choice': html = rChoice(s); break;
       case 'out':
-        if (!st.records[s.a]) { step++; return render(); }
-        html = rOut(s.a); break;
+        if (!st.records[idxFor(s)]) { step++; return render(); }
+        html = rOut(s); break;
       case 'settle':
-        if (!st.settled[s.a]) { settle(st, s.a); st.settled[s.a] = true; }
-        html = rSettle(s.a); break;
+        if (!st.settled[idxFor(s)]) { settle(st, idxFor(s)); st.settled[idxFor(s)] = true; }
+        html = rSettle(s); break;
       case 'mono': html = rMono(); break;
-      case 'ending': st.endKey = endingKey(st); html = rEnding(); break;
+      case 'ending': st.endKey = st.novel ? novelEndingKey(st) : endingKey(st); html = rEnding(); break;
       case 'revealIntro': html = rRevealIntro(); break;
-      case 'reveal': html = rReveal(s.a); break;
+      case 'reveal': html = rReveal(s); break;
       case 'prov': html = rProv(); break;
       case 'summary': html = rSummary(); break;
     }
+    // 小说线没有第五幕，但顶栏仍沿用五幕计数：进入结局与之后的揭幕/总结都停在 5/5。
+    if (s.n != null && (s.k === 'ending' || s.k === 'reveal' || s.k === 'prov' || s.k === 'summary')) actIdx = 4;
     $main.innerHTML = html;
     chrome(on, actIdx);
     if (on) $bars.innerHTML = barsHtml(false);
@@ -1011,8 +1333,8 @@ main{display:block}
     var s = flow[step];
     if (!s) return '';
     if (s.k === 'cover') return '《岔路口》人生选择模拟器。开始这一局。';
-    if (s.a == null) return $main.textContent.slice(0, 120);
-    return '第' + (s.a + 1) + '幕：' + $main.textContent.slice(0, 120);
+    if (s.a == null && s.n == null) return $main.textContent.slice(0, 120);
+    return '第' + (idxFor(s) + 1) + '幕：' + $main.textContent.slice(0, 120);
   }
 
   function onAction(act, v) {
@@ -1028,13 +1350,21 @@ main{display:block}
     if (act === 'next') { step++; render(); return; }
     if (act === 'extra') {
       var s = flow[step];
-      chooseExtra(st, s.a, v);
+      if (s.n != null) chooseNovelExtra(st, s.n, v); else chooseExtra(st, s.a, v);
       step++; render();
       return;
     }
     if (act === 'opt') {
       var s2 = flow[step];
-      chooseOption(st, s2.a, v);
+      if (s2.n != null) {
+        // 选中失败（重复点击 / 选项已不存在）时不前进，避免画面与状态错位。
+        if (!chooseNovel(st, s2.n, v)) return;
+      } else {
+        var wasNovel = !!st.novel;
+        if (!chooseOption(st, s2.a, v)) return;
+        // 第一幕选 F：真的岔出去。之前走过的屏幕不变，之后换成小说线。
+        if (s2.a === 0 && !wasNovel && st.chosen[0] === 'F') { st.novel = true; flow = buildFlow(); }
+      }
       step++; render();
       return;
     }
@@ -1078,11 +1408,14 @@ main{display:block}
 
   root.GameCore = {
     ATTRS: ATTRS, START: START, CAP: CAP, ACTS: ACTS, ENDINGS: ENDINGS, VERDICT: VERDICT,
+    NOVEL_ACTS: NOVEL_ACTS, NOVEL_ENDINGS: NOVEL_ENDINGS, NOVEL_HIT_RATE: NOVEL_HIT_RATE, NOVEL_SETTLE0: NOVEL_SETTLE0,
     ORIGINS: ORIGINS, ORIGIN_KEYS: ORIGIN_KEYS, originByKey: originByKey, originOf: originOf, pickOriginKey: pickOriginKey,
     rCover: rCover, rPrologue: rPrologue,
     newState: newState, actOptions: actOptions, actExtras: actExtras, chooseExtra: chooseExtra,
     chooseOption: chooseOption, settle: settle, endingKey: endingKey, isFallback: isFallback,
-    verdictOf: verdictOf, stats: stats, buildFlow: buildFlow, coverFlow: coverFlow, meets: meets, reqKeys: reqKeys
+    verdictOf: verdictOf, stats: stats, buildFlow: buildFlow, coverFlow: coverFlow, meets: meets, reqKeys: reqKeys,
+    novelRoll: novelRoll, drawNovel: drawNovel, novelOptions: novelOptions, chooseNovel: chooseNovel,
+    chooseNovelExtra: chooseNovelExtra, novelEndingKey: novelEndingKey
   };
 
   if (typeof document !== 'undefined' && document.getElementById && document.addEventListener) boot();
