@@ -448,6 +448,132 @@ main{display:block}
     }
   ];
 
+  /* ---------------- 创业线（第二幕 F 的轻补） ----------------
+     第二幕选了 F「创业」之后，第三、四、五幕换成同一套人生：公司还在、合伙人走了、
+     账期和工资要连着扛。只换玩法层（开场 / 额外行动 / 主选择 / 结算 / 环境事件），
+     幕数仍是五幕，结局仍是 steady / climb / escape / sink / circ 五个；
+     正常线（没选 F）与小说线完全不受影响。 */
+  ACTS[2].startup = {
+    name: '账期',
+    open: ['公司还在。四年，三个人变成你一个。',
+      '你二十六岁，每天早上先去银行门口等开门，把昨天的货款存进去，好让周五的工资发得出来。'],
+    extraTitle: '这个周末，你在账本和别的事之间选一件。',
+    extras: [
+      { id: 'x1', label: '把上个月的账重算一遍', e: { capital: 1, will: -1 }, why: '周末把上个月的账重算了一遍',
+        out: '你把每一笔都过了一遍，有三笔早就要不回来了。你以前没敢看。' },
+      { id: 'x2', label: '睡一整天', e: { will: 2 }, why: '这个周末睡了一整天',
+        out: '你从周六中午睡到周日中午。醒来第一件事，是看手机有没有催款。' }
+    ],
+    options: [
+      { id: 'A', label: '继续撑着，账期和工资一起扛', path: ['稳妥'], e: { capital: 2, will: -2 },
+        why: '继续撑着，账期和工资一起扛', unseen: '你没有想过可以关门。',
+        out: '你把付款期限又往后挪了十五天。财务说这样迟早出事，你说先过了这个月。' },
+      { id: 'B', label: '把公司关掉，回去上班', path: ['出走', '稳妥'], e: { capital: -2, will: 2, relation: 1 },
+        why: '把公司关了，回去上班', unseen: '你没有想过还能回到打工的队伍里。',
+        out: '注销手续跑到一半你停了。最后公司缩成一张桌子，白天你去别人的公司上班，晚上回来管它。' },
+      { id: 'C', label: '卖掉公司，连同客户名单', vis: { vision: 3 }, path: ['自我'], e: { capital: 3, will: -1, vision: 1 },
+        why: '把公司卖了，连同客户名单', unseen: '你不知道公司还能卖。',
+        out: '买家只想要那三十几个客户。签字那天你才发现，公司最值钱的东西，是你四年里一个个攒下来的人。' },
+      { id: 'D', label: '回老家考编', path: ['稳妥'], e: { will: 1, capital: -1, relation: 2 },
+        why: '回老家考编', unseen: '你没有想过回去。',
+        out: '办公室退了。母亲很高兴，她一直不知道你在外面欠过钱。' },
+      { id: 'E', label: '找一个新的合伙人', req: { will: 5, capital: 3 }, path: ['冒险'], e: { capital: -2, will: -2, vision: 2 },
+        why: '找了一个新合伙人', unseen: '你不知道还能再信一个人。',
+        out: '新合伙人带来一笔钱和一个更大的客户。你们在同一个办公室抽烟，谁都没提上一个。' }
+    ],
+    env: {
+      A: '账期越来越长：客户从 60 天拖到 90 天，你从 90 天拖到 120 天。',
+      B: '你走后第三个月，公司被另一个团队接走，名字没变，人换了一批。',
+      C: '买家把公司并进了自己的品牌。你偶尔还能在行业群里看到那个名字。',
+      E: '新合伙人的钱让公司多撑了两年。你们后来还是分开了，但这次是坐下来分的。'
+    },
+    settleText: ['又一年。工资发出来了，供应商的账还欠着。'],
+    settleCold: '这一年，你也付了这些。'
+  };
+
+  ACTS[3].startup = {
+    name: '做大，还是做稳',
+    open: ['三十岁。公司活下来了，但活得很窄。',
+      '同学群里在晒孩子，你不说话。你手上那笔应收款，已经过了九十天。'],
+    extraTitle: '这一年，你在公司之外还做了一件事。',
+    extras: [
+      { id: 'x1', label: '把去年的税单理一遍', e: { capital: 1, will: -1 }, why: '周末把去年的税单理了一遍',
+        out: '你第一次弄清楚自己一年到底挣了多少。数字比你想的少。' },
+      { id: 'x2', label: '请全公司吃顿饭', e: { relation: 2, capital: -1 }, why: '请全公司吃了一顿饭',
+        out: '六个人挤在一张桌上。有人敬你酒，说跟着你干。你没敢接这句。' }
+    ],
+    options: [
+      { id: 'A', label: '做稳，不扩张', path: ['稳妥'], e: { capital: 2, will: -1, relation: 1 },
+        why: '把公司做稳，没有扩张', unseen: '你没有想过还可以借更多的钱。',
+        out: '你把业务砍掉一半，只留最挣钱的那块。公司小了一圈，但再没欠过工资。' },
+      { id: 'B', label: '借钱扩产，赌一把规模', req: { capital: 4, will: 5 }, path: ['冒险'], e: { capital: -3, will: -3, vision: 2 },
+        why: '借钱扩产，赌了一把规模', unseen: '你不知道银行之外还有人愿意借钱给你。',
+        out: '你签了三份担保。厂房从两间变成六间，账上的钱只够四个月。' },
+      { id: 'C', label: '把公司卖掉，换一笔现钱', path: ['自我'], e: { capital: 3, will: 2, relation: -1 },
+        why: '把公司卖掉，换了一笔现钱', unseen: '你不知道自己会舍得。',
+        out: '收购方做了两个月尽调。最后一天你签完字出来，发现天还亮着。' },
+      { id: 'D', label: '先不结，把时间都给公司', req: { will: 5 }, path: ['自我'], e: { will: -1, capital: 1, relation: -2 },
+        why: '先不结婚，把时间都给了公司', unseen: '你没有想过还能不接这个电话。',
+        out: '对方说理解。三个月后，她换了城市。你没有去送。' },
+      { id: 'E', label: '把公司交给别人管，接父母来住', path: ['稳妥'], e: { relation: 2, capital: -1, will: 1 },
+        why: '把公司交给别人管，把父母接来住', unseen: '你不知道公司还能交给别人管。',
+        out: '你第一次按时下班。父亲在你租的小区里迷了两次路，第三次就熟了。' }
+    ],
+    lowOptions: [
+      { id: 'A', label: '好，结婚', path: ['稳妥'], e: { relation: 3, capital: -2, will: -2 },
+        why: '结了婚', unseen: '', out: '婚礼办得很简单。请帖也发给了客户，来了三个。' },
+      { id: 'B', label: '再等等', path: ['稳妥'], e: { relation: -2, will: -1 },
+        why: '说再等等，一直等', unseen: '', out: '你说了再等等。后来公司出了点事，这件事就再也没提。' }
+    ],
+    mono: ['你发现自己已经很久没有主动做过什么决定了。', '公司没有倒闭，也没有长大。它只是每天早上八点，准时需要你出现。'],
+    settleText: ['三十岁。你开始记不住上周做了什么，只记得上周的账。'],
+    settleCold: '这一年，你也付了这些。'
+  };
+
+  ACTS[4].startup = {
+    name: '这家公司',
+    open: ['三十八岁这年，公司还在，名字你一直没改。',
+      '某个普通的晚上，你翻到 18 岁那张志愿表——它夹在一本旧税务登记证的复印件里。'],
+    extraTitle: '这个周末，你决定做点什么。',
+    extras: [
+      { id: 'x1', label: '休息', e: { will: 2 }, why: '这个周末，睡了两天',
+        out: '你睡了两天。醒来第一件事，是看会计发来的报表。' },
+      { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这个周末，去打听了一些事',
+        out: '你去听了一场行业会。台上讲的是怎么把公司卖个好价钱，你记了半页。' }
+    ],
+    options: [
+      { id: 'A', label: '就这样吧，公司稳住就行', path: ['稳妥'], e: { will: 1, relation: 1, capital: 1 },
+        why: '就这样吧，把公司稳住', unseen: '你没有想过还能不这样。',
+        out: '你把扩张计划锁进抽屉。公司还是那六个人，还是那间办公室。' },
+      { id: 'B', label: '再赌一次', req: { will: 6, capital: 4 }, path: ['冒险'], e: { will: -5, capital: 3, relation: -2 },
+        why: '三十八岁，把公司押上去赌了一次', unseen: '你想都没想过还可以再赌。',
+        out: '你抵押了房子，签了一个更大的单子，又跟一个比你小十岁的人合伙。' },
+      { id: 'C', label: '把公司交给孩子', req: { relation: 5 }, path: ['稳妥'], e: { capital: -2, relation: 2 },
+        why: '把公司交给了孩子', unseen: '你没有想过还能把孩子带进这一行。',
+        out: '你手把手教了他三个月。第四个月他改了公司的名字，第五个月他把老客户一个个重新见了一遍。' },
+      { id: 'D', label: '什么都不做', path: ['稳妥'], e: { will: -2, relation: -1 },
+        why: '什么都没做', unseen: '你也没有选它——你只是没有选。',
+        out: '你什么都没做。账上的钱替你做了。' },
+      { id: 'E', label: '把公司卖了，去学一门手艺', req: { will: 8 }, harsh: '你现在只剩 {v}', path: ['自我'],
+        e: { will: -3, vision: 2, capital: 1 },
+        why: '三十八岁，把公司卖了去学手艺', unseen: '你从来没有想过还能重新开始。',
+        out: '你去报了名。班上最年轻的十八岁，最年长的正好是你。' },
+      { id: 'F', label: '把公司整个搬到另一个城市', req: { capital: 2, will: 5 }, harsh: '你有房贷', path: ['出走'],
+        e: { capital: -3, vision: 2, relation: -2 },
+        why: '把公司搬到了另一个城市', unseen: '你没有想过还能走。',
+        out: '你把仓库、办公室和六个人一起搬了过去。新城市的地铁没有这里挤。' }
+    ]
+  };
+
+  // 五个结局不新增，只给创业线各补一句判词：公司最后走到哪一步，和一个上班的人是两种写法。
+  var STARTUP_LINE = {
+    steady: '公司还在，还是那间办公室。你没把它做大，但一次工资都没欠过。',
+    climb: '公司做到了行业里排得上号的位置。你换了办公室，也换了一整套说话方式。',
+    escape: '公司早就卖了。你拿着那笔钱去了别的城市，没有人知道你开过公司。',
+    sink: '一笔没收回来的账把公司拖住了。你没欠薪，只是把自己那份工资一直往后放。',
+    circ: '公司交给了孩子。他上任第一个月，就改掉了你定下的所有流程。'
+  };
+
   var ENDINGS = {
     steady: {
       key: '稳', name: '按部就班',
@@ -681,8 +807,18 @@ main{display:block}
   }
 
 
+  // 创业线只在第二幕 F 之后接管第三至五幕：其余状态返回原对象，一帧都不多算。
+  function actView(act, s) {
+    var stt = s || st;
+    if (!act || !act.startup || !stt || !stt.flags || !stt.flags.startup) return act;
+    var v = {}, k;
+    for (k in act) if (act.hasOwnProperty(k) && k !== 'startup') v[k] = act[k];
+    for (k in act.startup) if (act.startup.hasOwnProperty(k)) v[k] = act.startup[k];
+    return v;
+  }
+
   function actOptions(st, a) {
-    var act = ACTS[a];
+    var act = actView(ACTS[a], st);
     var list = act.options;
     var low = !!(act.lowOptions && st.attrs.will <= 3);
     if (low) list = act.lowOptions;
@@ -715,7 +851,7 @@ main{display:block}
     return out;
   }
 
-  function actExtras(st, a) { return ACTS[a].extras.map(function (x) { return { id: x.id, label: x.label, e: x.e }; }); }
+  function actExtras(st, a) { return actView(ACTS[a], st).extras.map(function (x) { return { id: x.id, label: x.label, e: x.e }; }); }
 
   function applyDelta(st, delta, meta) {
     var applied = {};
@@ -731,8 +867,8 @@ main{display:block}
   }
 
   function chooseExtra(st, a, id) {
-    var x = null;
-    for (var i = 0; i < ACTS[a].extras.length; i++) if (ACTS[a].extras[i].id === id) x = ACTS[a].extras[i];
+    var xs = actView(ACTS[a], st).extras, x = null;
+    for (var i = 0; i < xs.length; i++) if (xs[i].id === id) x = xs[i];
     if (!x) return null;
     var applied = applyDelta(st, x.e, { kind: 'extra', act: a, label: x.label, why: x.why });
     st.extra[a] = id;
@@ -764,6 +900,8 @@ main{display:block}
     st.chosen[a] = id;
     st.tags[primary] = (st.tags[primary] || 0) + 1;
     if (st.lastTag === primary) st.streak = st.streak + 1; else { st.lastTag = primary; st.streak = 1; }
+    // 第二幕 F「创业」：从这里开始，第三至五幕换成创业身份（见 actView / ACTS[2..4].startup）。
+    if (a === 1 && id === 'F') st.flags.startup = true;
     if (a === 4 && id === 'C') st.flags.circ = true;
     if (a === 4 && id === 'B') st.flags.gamble = true;
     return { item: item, applied: applied, inertia: inertia, out: item.opt.out };
@@ -940,7 +1078,7 @@ main{display:block}
   }
 
   // 一个屏幕属于哪一幕：正常线用 a，小说线用 n；记录键统一成 idxFor（第一幕 0，N1–N4 → 1–4）。
-  function actFor(s) { return s.n != null ? NOVEL_ACTS[s.n] : ACTS[s.a]; }
+  function actFor(s) { return actView(s.n != null ? NOVEL_ACTS[s.n] : ACTS[s.a], st); }
   function idxFor(s) { return s.n != null ? s.n + 1 : s.a; }
   function choiceItems(s) { return s.n != null ? novelOptions(st, s.n) : actOptions(st, s.a); }
 
@@ -1002,7 +1140,7 @@ main{display:block}
     $top.hidden = false;
     var o = st ? originOf(st) : null;
     if ($org) {
-      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>' + (st && st.novel ? ' · 小说线' : ''); }
+      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>' + (st && st.novel ? ' · 小说线' : '') + (st && st.flags && st.flags.startup ? ' · 创业' : ''); }
       else { $org.hidden = true; $org.innerHTML = ''; }
     }
     var total = 5;
@@ -1166,7 +1304,7 @@ main{display:block}
   }
 
   function rMono() {
-    var act = ACTS[3];
+    var act = actView(ACTS[3], st);
     return '<section class="screen">' +
       '<p class="kick">三十岁 · 独白</p>' +
       '<div class="mono" style="margin-top:24px;font-size:20px">' + act.mono.map(function (p) { return '<p style="margin:0 0 .5em">' + esc(p) + '</p>'; }).join('') + '</div>' +
@@ -1177,13 +1315,15 @@ main{display:block}
 
   function rEnding() {
     var novel = !!st.novel;
+    var startup = !novel && !!(st.flags && st.flags.startup);
     var key = st.endKey || (novel ? novelEndingKey(st) : endingKey(st));
     var e = novel ? NOVEL_ENDINGS[key] : ENDINGS[key];
     var fb = (!novel && isFallback(st) && key === 'steady') ? '<p class="cold">没有一种结局能完全概括你。系统按最接近的一种记下了。</p>' : '';
+    var sl = (startup && STARTUP_LINE[key]) ? '<p class="sum-note">' + esc(STARTUP_LINE[key]) + '</p>' : '';
     return '<section class="screen">' +
-      '<p class="kick">结局 · 38 岁' + (novel ? ' · 小说线' : '') + '</p>' +
+      '<p class="kick">结局 · 38 岁' + (novel ? ' · 小说线' : (startup ? ' · 创业线' : '')) + '</p>' +
       '<h1 class="ending-t">【<b>' + e.key + '</b>】' + esc(e.name) + '</h1>' +
-      '<div class="ending-b">' + e.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' + fb +
+      '<div class="ending-b">' + e.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' + sl + fb +
       '<div class="spacer"></div>' +
       '<div class="acts"><button class="btn wide" data-act="next">现在，让我们看看你当时还有哪些路</button></div>' +
       '</section>';
@@ -1255,11 +1395,14 @@ main{display:block}
     if (st && st.novel) return rNovelSummary();
     var s = stats(st), key = st.endKey || endingKey(st);
     var verdict = VERDICT[verdictOf(st)];
+    var startupNote = (st.flags && st.flags.startup)
+      ? '<p class="sum-note">这一局里，你还开过一家公司。它最后走到哪一步，结局那一页已经写了。</p>' : '';
     return '<section class="screen">' +
       '<p class="kick">结算 · 这一局</p>' +
       '<h1 class="h1">' + esc(s.major) + ' 个重大选择，' + esc(s.minor) + ' 个小选择。</h1>' +
       '<div class="sum-big">其中 <em>' + s.unseen + '</em> 个选项，你从未看见。<br>其中 <em>' + s.locked + '</em> 个选项，你看见了，但你当时不够格。</div>' +
       '<div class="sum-card"><p>你每一次都以为是自由的。</p><p>这大概就是“自由”最真实的样子——它存在，但它有价格，而价格不由你定。</p></div>' +
+      startupNote +
       '<div class="talk"><p class="t-k">回到那 61 份问卷</p>' +
       '<p>60.7% 的人说，人生选择主要由自己决定；65.6% 的人说，很多选择其实是被环境推着走。这两句话，可以同时成立。</p>' +
       '<p>自由是具体的、历史的、有条件的。看见条件，是自由的第一步。</p>' +
@@ -1409,6 +1552,7 @@ main{display:block}
   root.GameCore = {
     ATTRS: ATTRS, START: START, CAP: CAP, ACTS: ACTS, ENDINGS: ENDINGS, VERDICT: VERDICT,
     NOVEL_ACTS: NOVEL_ACTS, NOVEL_ENDINGS: NOVEL_ENDINGS, NOVEL_HIT_RATE: NOVEL_HIT_RATE, NOVEL_SETTLE0: NOVEL_SETTLE0,
+    STARTUP_LINE: STARTUP_LINE, actView: actView,
     ORIGINS: ORIGINS, ORIGIN_KEYS: ORIGIN_KEYS, originByKey: originByKey, originOf: originOf, pickOriginKey: pickOriginKey,
     rCover: rCover, rPrologue: rPrologue,
     newState: newState, actOptions: actOptions, actExtras: actExtras, chooseExtra: chooseExtra,
