@@ -574,6 +574,201 @@ main{display:block}
     circ: '公司交给了孩子。他上任第一个月，就改掉了你定下的所有流程。'
   };
 
+  /* ---------------- 南方线（第一幕 B 的轻补） ----------------
+     第一幕选 B「跟表哥去南方打工」之后，第二至五幕换成同一套打工生活：
+     流水线、工地、城中村、房租、孩子的学籍。
+     只换玩法层（开场 / 额外行动 / 主选择 / 环境事件 / 结算句），幕数仍是五幕，
+     结局仍是 steady / climb / escape / sink / circ 五个；第一幕、正常线与小说线完全不读这一块。
+     叠加优先级见 actView：小说线 > 南方线 > 创业线 > 正常线。
+     南方线第二幕没有 F“创业”——第一幕的 B 与 F 本来就是互斥的两条路。 */
+  ACTS[1].south = {
+    name: '流水线上的第二年',
+    open: ['厂门口的招工牌换了三次。第一次写「熟手优先」，第二次写「三十五岁以下」，第三次只写了两个字：急招。',
+      '你在流水线上站到第二年。手上的动作不用过脑子就能做完，脑子空着，反而会想很多。'],
+    extraTitle: '这个月休两天，你怎么用？',
+    extraHint: '只能做一件事。',
+    extras: [
+      { id: 'x1', label: '睡两天，不出门', e: { will: 2 }, why: '那个月把两天假都睡掉了',
+        out: '你从早上睡到第二天中午。醒来时宿舍里只有你一个人，风扇还在转。' },
+      { id: 'x2', label: '去镇上的人才市场转一圈', e: { vision: 1, will: -1 }, why: '放假去人才市场转了一圈',
+        out: '你看见几个岗位，工资比现在高三百，要求写着「会电脑」。你站了一会儿，没敢问。' },
+      { id: 'x3', label: '给家里打一个长电话', e: { relation: 2, capital: -1 }, why: '那个月给家里打了几次长电话',
+        out: '母亲说家里都好。你听见父亲在旁边问「他什么时候回来」，母亲说「他忙」。' }
+    ],
+    options: [
+      { id: 'A', label: '留在厂里加班，多拿一点', path: ['稳妥'], e: { capital: 2, will: -2, vision: -1 },
+        why: '留在厂里加班，那个月多拿了一千二', unseen: '你没有算过，加班到什么时候是个头。',
+        out: '那个月你上了二十八个班。工资条上的数字，是你第一次拿到四位数。' },
+      { id: 'B', label: '跳去隔壁镇的电子厂', path: ['冒险'], e: { capital: 2, will: -1, vision: 1 },
+        why: '跳去了隔壁镇的电子厂', unseen: '你不知道隔壁镇的工价，是老乡在饭桌上说的。',
+        out: '新厂的宿舍住八个人，热水限时。工价确实高一点，加班也确实多一点。' },
+      { id: 'C', label: '跟表哥学看图纸', vis: { vision: 3 }, path: ['自我'], e: { will: -1, vision: 3, relation: 1 },
+        why: '跟着表哥学看图纸', unseen: '你不知道图纸上的那些线，是有人一条一条画出来的。',
+        out: '你学了三个月。第一次独立看懂一张图时，表哥说了一句「你脑子不笨」。以后他再没夸过你。' },
+      { id: 'D', label: '报夜校，学一门手艺', req: { capital: 3, will: 4 }, path: ['自我'], e: { capital: -2, will: -1, vision: 1 },
+        why: '报了夜校，学电焊', unseen: '你不知道镇上有夜校，报名表贴在厂门口，你路过很多次。',
+        out: '每周三个晚上，你骑车二十分钟去镇上。教室里坐的都是白天上班的人。' },
+      { id: 'E', label: '去工地，钱多一点', path: ['冒险'], e: { capital: 3, will: -2, relation: -1 },
+        why: '跟着老乡去了工地', unseen: '你只听说过工地，没去过。',
+        out: '工地一天两百二，管住不管吃。第一周你手上起了七个泡，后来变成茧。' }
+    ],
+    env: {
+      A: '厂里换了新的排班表，加班费按小时算。',
+      B: '隔壁镇开始查暂住证，宿舍里两个人搬走了。',
+      C: '表哥说，会看图纸的人，冬天不用上流水线。',
+      D: '夜校的老师问你，想不想考个证。',
+      E: '工地上有人从架子上摔下来，赔了钱，工头换了一个。'
+    },
+    envTail: ['你在流水线上学的第一件事，是把动作做快。', '第二件事，是别让人看出来你有多快。'],
+    settleText: ['你在厂里又待了一年。', '工资涨了四百，房租涨了一百五。', '剩下的钱你寄回家，母亲在电话里说，你自己也留一点。'],
+    settleCold: '这一年，你也付了这些。'
+  };
+
+  ACTS[2].south = {
+    name: '城中村',
+    open: ['你搬到城中村的第四年。楼下的快餐店从八块涨到十二块，老板换了一个，菜单没换。',
+      '房东说下个月涨租，一次两百。他说这话的时候，眼睛看着你身后那台旧空调。'],
+    extraTitle: '这一年，你给自己留了一点时间。',
+    extraHint: '只能做一件事。',
+    extras: [
+      { id: 'x1', label: '休息', e: { will: 2 }, why: '这一年，给自己放了几天假',
+        out: '你把手机调成静音，在出租屋里躺了两天。窗外一直在装修。' },
+      { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这一年，花时间去打听和充电',
+        out: '你报了一个周末班，学会了用表格，也学会了看简单的图纸。班上有六个人，只有你带了笔记本。' }
+    ],
+    options: [
+      { id: 'A', label: '继续加班，把首付攒出来', path: ['稳妥'], e: { capital: 3, will: -2 },
+        why: '继续加班，想把首付攒出来', unseen: '你没有算过，按这个速度要攒到什么时候。',
+        out: '你接下了所有能接的加班。工资卡上的数字到六位数那天，你在取款机前站了很久。' },
+      { id: 'B', label: '搬去更远但便宜的村子', path: ['稳妥'], e: { capital: 2, will: -1, vision: -1 },
+        why: '搬去了更远的村子，房租省一半', unseen: '你不知道再往外还有几趟公交。',
+        out: '通勤从四十分钟变成一个半小时。你在车上睡得着，也学会了站着睡。' },
+      { id: 'C', label: '去另一座城市，工资高一点', vis: { vision: 2 }, path: ['冒险'], e: { capital: 1, will: -2, vision: 2 },
+        why: '去了另一座城市', unseen: '你没去过那座城市，只是听人说过。',
+        out: '你带着两个箱子坐了一夜的火车。新厂的宿舍有空调，工价确实高。' },
+      { id: 'D', label: '回老家县城，离父母近一点', path: ['稳妥'], e: { capital: 1, will: 1, relation: 3 },
+        why: '回了老家县城', unseen: '你没想过回去还能做什么。',
+        out: '你在县城的开发区找了一份工。工资是南方的一半，晚上能回家吃饭。' },
+      { id: 'E', label: '跟人合伙开个小店', path: ['冒险'], e: { capital: -3, will: -2, vision: 2 },
+        why: '跟人合伙开了一家小饭馆', unseen: '你没想过自己会做买卖。',
+        out: '店面在学校旁边，你管后厨，合伙人管前台。第一个月赚了两千，第二个月隔壁开了一家更大的。' },
+      { id: 'F', label: '接下厂里的质检岗', req: { will: 5, vision: 4 }, path: ['自我'], e: { capital: 2, will: -1, vision: 1 },
+        why: '接下了厂里的质检岗', unseen: '你不知道质检岗是厂里少数不用上夜班的岗位。',
+        out: '你开始每天拿卡尺量零件。上夜班的人路过，会问你几点了。' }
+    ],
+    env: {
+      A: '房东涨了房租，你说好。',
+      B: '新村子通了公交，一天四班。',
+      C: '新城市的厂在城郊，宿舍就在厂区里。',
+      D: '县城的开发区在招人，工资写在门口。',
+      E: '合伙人的表哥来店里帮了两个月忙。',
+      F: '质检组的组长退休了，位置空着。'
+    },
+    envTail: ['你算过一笔账：在这里，钱是拿时间换的。', '时间换完了，就没有别的了。'],
+    settleText: ['二十六岁这年，你第一次认真算了自己有多少钱。', '算完的那个晚上，你没有睡着。'],
+    settleCold: '这一年，你也付了这些。'
+  };
+
+  ACTS[3].south = {
+    name: '三十岁这一年',
+    open: ['三十岁生日那天，你在厂里上夜班。凌晨三点，你在车间门口吃了一碗泡面，加了一个蛋。',
+      '家里开始问同一件事：什么时候回来。你答不上来，因为你自己也在问。'],
+    extraTitle: '这一年，你给自己留了一点时间。',
+    extraHint: '只能做一件事。',
+    extras: [
+      { id: 'x1', label: '休息', e: { will: 2 }, why: '这一年，给自己放了假',
+        out: '你请了三天假，哪儿也没去。出租屋的窗帘拉了两天。' },
+      { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这一年，花时间去打听和充电',
+        out: '你去听了几场招聘会。有一家厂要技术员，要求写着「三年以上经验」。' },
+      { id: 'x3', label: '回一趟老家', e: { relation: 2, capital: -1 }, why: '这一年，回了一趟老家',
+        out: '你在家待了五天。走的那天，母亲往你箱子里塞了两罐咸菜。' }
+    ],
+    promptHigh: '你手里有一点钱，也还有一点力气。',
+    promptMid: '三十岁。有些门还开着，有些已经关上了。',
+    promptLow: '你不太想动了。可日子还得过。',
+    options: [
+      { id: 'A', label: '结婚 / 生子，按部就班', path: ['稳妥'], e: { relation: 3, capital: -1, will: -2 },
+        why: '结婚、生子，按部就班', unseen: '你没想过不这样。',
+        out: '婚礼在老家办的，摆了二十桌。你敬酒敬到第三桌就笑了，笑到最后一桌还没停。' },
+      { id: 'B', label: '先不结，把钱攒住', req: { will: 5 }, path: ['自我'], e: { will: -1, capital: 2, relation: -2 },
+        why: '先不结婚，把钱攒住', unseen: '你没想过还能不接这个电话。',
+        out: '你把这件事往后推了。对方说理解。第二年过年，她没有再问。' },
+      { id: 'C', label: '离开这座城市，重新开始', req: { capital: 2, will: 5 }, path: ['出走'], e: { will: -3, vision: 3, relation: -3 },
+        why: '离开那座城市，重新开始', unseen: '你没想过还能走。',
+        out: '你辞了工，退了房，把箱子寄到一个还没找好房子的城市。' },
+      { id: 'D', label: '回老家，把父母的事安排好', path: ['稳妥'], e: { capital: -1, relation: 3, will: -1 },
+        why: '回了老家，把父母的事安排好', unseen: '你没想过这件事还能商量。',
+        out: '你回了一趟老家，把老屋的屋顶修了，也把父亲一年的药备齐了。' },
+      { id: 'E', label: '掏钱报班，考个技术证', path: ['自我'], e: { capital: -1, will: -2, vision: 2 },
+        why: '掏钱报班，考了个技术证', unseen: '你没想过这些班是给谁开的。',
+        out: '你花了四千块报班，考了一张证。证书压在箱子底下，你还没想好拿它做什么。' }
+    ],
+    env: {
+      A: '酒席散了以后，你们在县城租了房子，一年回去两次。',
+      B: '厂里的小组长换了一个，比上一个年轻六岁。',
+      C: '新城市的冬天不下雪，你还是不习惯。',
+      D: '老屋的屋顶修好了，下雨天不再漏水。',
+      E: '证书考下来那天，你在宿舍里翻来覆去看了很久。'
+    },
+    envTail: ['三十岁之后，日子开始以年为单位往前翻。', '翻得很快，快到你记不清哪一年做了什么。'],
+    lowOptions: null,
+    settleText: ['三十岁。你开始记不住上周做了什么，只记得这个月的班表。'],
+    settleCold: '这一年，你也付了这些。',
+    mono: ['你算了一下，这十年你换过四个厂、三个城市、七个出租屋。', '每一次都是别人先动，你跟着动。']
+  };
+
+  ACTS[4].south = {
+    name: '这条线',
+    open: ['三十八岁这年，厂里换了新的流水线。你站在旁边看了一会儿，发现自己已经不太跟得上了。',
+      '你在南方待了二十年。老家的房子翻修过两次，你每次都只赶上最后一天。'],
+    extraTitle: '这个周末，你决定做点什么。',
+    extraHint: '只能做一件事。',
+    extras: [
+      { id: 'x1', label: '休息', e: { will: 2 }, why: '这个周末，睡了两天',
+        out: '你睡了两天。醒来的时候天已经黑了，你以为还是早上。' },
+      { id: 'x2', label: '打听 · 充电', e: { vision: 1, will: -1 }, why: '这个周末，去打听了一些事',
+        out: '你查了几个岗位，也看了几个城市的房价。你把页面关了，没有投。' },
+      { id: 'x3', label: '陪家里人去吃一顿好的', e: { relation: 2, capital: -1 }, why: '这个周末，带家里人去吃了一顿好的',
+        out: '你们在商场里吃了火锅。孩子一直看手机，你一直看孩子。' }
+    ],
+    options: [
+      { id: 'A', label: '就这样吧，把日子过好', path: ['稳妥'], e: { will: 1, relation: 1, capital: 1 },
+        why: '就这样吧，把日子过好', unseen: '你没想过还能不这样。',
+        out: '你把日子过成了排班表。表格填得很整齐。' },
+      { id: 'B', label: '再赌一次', req: { will: 6, capital: 4 }, path: ['冒险'], e: { will: -5, capital: 3, relation: -2 },
+        why: '四十岁前，又赌了一次', unseen: '你想都没想过还可以再赌。',
+        out: '你辞了工，跟一个比你小十岁的人合伙，盘下了一间小厂。' },
+      { id: 'C', label: '把孩子接来南方读书', req: { relation: 4 }, path: ['稳妥'], e: { capital: -2, relation: 2 },
+        why: '把孩子接来南方读书', unseen: '你没想过还能把孩子带在身边。',
+        out: '孩子来了南方，插班进了镇上的小学。他学会的第一句本地话，是跟同学学的。' },
+      { id: 'D', label: '回老家，不再出来了', path: ['稳妥'], e: { capital: -2, will: 1, relation: 3 },
+        why: '回了老家，不再出来了', unseen: '你没想过回去还能做什么。',
+        out: '你回了老家，在县城边上租了个门面，卖点日用品。第一个月，熟人来了十几个。' },
+      { id: 'E', label: '离开这个厂，去另一个城市', path: ['出走'], e: { will: -2, vision: 2, capital: -1 },
+        why: '离开这个厂，去了另一个城市', unseen: '你没想过还能再走一次。',
+        out: '你把工牌交了，行李寄走。走之前，你在厂门口站了一会儿。' }
+    ],
+    env: {
+      A: '新流水线开起来了，老工人留下了三分之一。',
+      B: '合伙人把厂里的旧机器全卖了。',
+      C: '孩子在新的学校里，第一次考了八十多分。',
+      D: '老家的门面，隔壁也开了一家。',
+      E: '新城市的厂在招人，年龄放宽到四十五。'
+    },
+    envTail: ['二十年，你换过很多地方。', '每一次都以为这次会不一样。'],
+    settleText: ['三十八岁。你还在算，算出这个月能寄回去多少。'],
+    settleCold: '这一年，你也付了这些。'
+  };
+
+  // 南方线共用五个结局，只各补一句判词。第五幕没有独立结算屏，它的收尾句在 envTail 的最后一行。
+  var SOUTH_LINE = {
+    steady: '你把日子过成了一张排班表。它很稳，稳到你不用想明天。',
+    climb: '你从流水线走到了车间办公室。厂里新来的年轻人，都觉得你一开始就在那里。',
+    escape: '你走的时候，行李只有一个箱子。厂里的人说，你早就该走了。',
+    sink: '你把力气交给了流水线，把剩下的钱寄回了家。你自己那份，一直没顾上。',
+    circ: '孩子在南方的学校里长大，学会了说这里的话。他问你老家是什么样，你说不上来。'
+  };
+
   var ENDINGS = {
     steady: {
       key: '稳', name: '按部就班',
@@ -652,7 +847,12 @@ main{display:block}
           out: '你按榜单拆了三本畅销书的结构。过稿很顺，你却不太想把它拿给朋友看。' },
         { id: 'C', label: '边打工边写', e: { capital: 1, will: -1, relation: -1 }, why: '第一本书，是边打工边写的',
           out: '你每天下班写两个小时。有一阵你忘了自己在写什么，但手指还在动。' },
-        { id: 'D', label: '回家写，省房租', e: { relation: 1, capital: -1, will: 1 }, why: '回老家写了第一本书',
+        { id: 'E', label: '把开头发给网上认识的编辑', vis: { vision: 5 },
+          unseen: '那个编辑是你在论坛上认识的。你从没想过，一个开头可以直接发给他。',
+          e: { vision: 1, capital: 1 }, why: '第一本书的开头，发给了网上认识的编辑',
+          out: '你把它发过去。三天后他回：这个开头，我愿意往下看。' },
+        { id: 'F', label: '回家写，省房租', req: { capital: 1 }, harsh: '卡里只剩 {v}，连回家的车票都要算。',
+          e: { capital: 1, will: 1, relation: 1 }, why: '回老家写了第一本书',
           out: '你在自己原来的房间写了十个月。母亲每天端一杯水进来，什么也不问。' }
       ],
       outTail: '第一本书写完的时候，你 22 岁。稿子存在一个旧 U 盘里，你把它投给了三家出版社。',
@@ -675,7 +875,10 @@ main{display:block}
         { id: 'C', label: '先停一停，想想自己为什么写', e: { vision: 2, will: 1 }, why: '停下来，想自己为什么写',
           out: '你把那本书从头读了一遍，想找回写它时的那个自己。' },
         { id: 'D', label: '把钱先给家里', e: { relation: 2, capital: -1 }, why: '把第一笔钱给了家里',
-          out: '你把第一笔钱转回家。母亲打电话来问：这钱哪来的。你说，写东西赚的。' }
+          out: '你把第一笔钱转回家。母亲打电话来问：这钱哪来的。你说，写东西赚的。' },
+        { id: 'E', label: '签给头部出版社，搬去北京', req: { capital: 2 },
+          e: { capital: 2, vision: 1, will: -1 }, why: '签给头部出版社，搬去了北京',
+          out: '你搬进北京五环外的一居室。编辑说，这儿离印厂近，也离人多的地方近。' }
       ],
       flopOptions: [
         { id: 'A', label: '继续投下一家', e: { will: 1, capital: -1 }, why: '继续把稿子投给下一家',
@@ -685,7 +888,10 @@ main{display:block}
         { id: 'C', label: '回家，听父母的', e: { relation: 2, will: -1 }, why: '回了家，听父母的',
           out: '你回了家。父亲说，早该这样。你没有反驳。' },
         { id: 'D', label: '把稿子锁进抽屉', e: { capital: 1, will: -1 }, flag: 'fold', why: '把稿子锁进了抽屉',
-          out: '你把稿子拖进一个叫「旧」的文件夹，然后清空了桌面。' }
+          out: '你把稿子拖进一个叫「旧」的文件夹，然后清空了桌面。' },
+        { id: 'E', label: '借钱搬去北京，全职写', req: { capital: 2 },
+          e: { will: 2, vision: 1, capital: -2 }, why: '借了钱搬去北京，全职写',
+          out: '你借了两万，租了个隔断间。北京的冬天比你想的干，也比你想的长。' }
       ],
       outTail: {
         hit: '你继续留在写作里。合同、版税、下一本的提纲，一件一件排上了日程。',
@@ -716,7 +922,11 @@ main{display:block}
         { id: 'C', label: '搬回小城，安静写', e: { will: 2, relation: 1, capital: -1 }, why: '搬回小城，安静地写',
           out: '你搬回小城，租了个带阳台的房子。每天写到下午四点，然后去买菜。' },
         { id: 'D', label: '停下来养身体', e: { will: 2, capital: -1 }, why: '停下来养身体',
-          out: '你停了半年。医生说没什么大事，就是需要睡觉。' }
+          out: '你停了半年。医生说没什么大事，就是需要睡觉。' },
+        { id: 'E', label: '把小说改成剧本，卖影视', vis: { vision: 6 },
+          unseen: '你从没进过那种饭局。也没人告诉过你，小说还可以这样卖。',
+          e: { capital: 2, vision: 1, will: -1 }, why: '把小说改成剧本，卖了影视',
+          out: '剧本改到第三稿才过。钱到账那天，你第一次看见自己的故事被别人改写。' }
       ],
       flopOptions: [
         { id: 'A', label: '在城市打工，晚上写', e: { capital: 2, will: -1, vision: 1 }, flag: 'keep', why: '在城市打工，晚上写',
@@ -726,7 +936,11 @@ main{display:block}
         { id: 'C', label: '继续全职写，借钱生活', e: { will: 1, capital: -2, vision: 1 }, flag: 'keep', why: '继续全职写，借钱生活',
           out: '你借了钱，把工作辞了。写到第三个月，你开始算还能撑多久。' },
         { id: 'D', label: '不写了，找条活路', e: { capital: 1, will: 1 }, flag: 'fold', why: '不写了，找了条活路',
-          out: '你把写作软件卸了。那天你没有觉得难过，只是很累。' }
+          out: '你把写作软件卸了。那天你没有觉得难过，只是很累。' },
+        { id: 'E', label: '把故事卖给短视频平台', vis: { vision: 6 },
+          unseen: '你刷到过别人的短剧，却没想过自己的故事也能拆成那样。',
+          e: { capital: 2, will: -1 }, why: '把故事卖给了短视频平台',
+          out: '他们把你的小说剪成三十条视频，每条四十秒。评论区说，这故事像真的一样。' }
       ],
       outTail: {
         hit: '你还在写。火过之后你才明白：能不能继续写，跟火不火是两件事。',
@@ -747,7 +961,10 @@ main{display:block}
         { id: 'B', label: '给第一个回信的人写封信', e: { relation: 1 }, why: '三十八岁，给第一个回信的人写了信',
           out: '你写了三行，删了两行。最后发出去的那封只有一句：谢谢你当时回了信。' },
         { id: 'C', label: '把 U 盘放回抽屉，去睡觉', e: { will: 1 }, why: '三十八岁，把 U 盘放回抽屉',
-          out: '你把它放回去，关了灯。第二天早上，你照常出门。' }
+          out: '你把它放回去，关了灯。第二天早上，你照常出门。' },
+        { id: 'D', label: '把版权卖给平台，换一笔钱', req: { capital: 2 }, harsh: '你手上的钱，得先付下个月的房租。',
+          e: { capital: 3, will: -1 }, why: '三十八岁，把版权卖给了平台',
+          out: '合同签得很利索。签完你在楼下站了一会儿，没觉得轻松，也没觉得难过。' }
       ],
       outTail: ''
     }
@@ -807,12 +1024,23 @@ main{display:block}
   }
 
 
-  // 创业线只在第二幕 F 之后接管第三至五幕：其余状态返回原对象，一帧都不多算。
+  // 玩法层的叠加都在这一处：南方线（第一幕 B）与创业线（第二幕 F）各自接管第二至五幕。
+  // 两者互斥——南方线第二幕没有 F；小说线读 NOVEL_ACTS，不经过这里。
+  // 其余状态返回原对象，一帧都不多算。
   function actView(act, s) {
     var stt = s || st;
-    if (!act || !act.startup || !stt || !stt.flags || !stt.flags.startup) return act;
-    var v = {}, k;
-    for (k in act) if (act.hasOwnProperty(k) && k !== 'startup') v[k] = act[k];
+    if (!act || !stt || !stt.flags) return act;
+    var f = stt.flags, k;
+    if (f.south && !stt.novel) {
+      if (!act.south) return act;
+      var sv = {};
+      for (k in act) if (act.hasOwnProperty(k) && k !== 'startup' && k !== 'south') sv[k] = act[k];
+      for (k in act.south) if (act.south.hasOwnProperty(k)) sv[k] = act.south[k];
+      return sv;
+    }
+    if (!f.startup || !act.startup) return act;
+    var v = {};
+    for (k in act) if (act.hasOwnProperty(k) && k !== 'startup' && k !== 'south') v[k] = act[k];
     for (k in act.startup) if (act.startup.hasOwnProperty(k)) v[k] = act.startup[k];
     return v;
   }
@@ -902,6 +1130,8 @@ main{display:block}
     if (st.lastTag === primary) st.streak = st.streak + 1; else { st.lastTag = primary; st.streak = 1; }
     // 第二幕 F「创业」：从这里开始，第三至五幕换成创业身份（见 actView / ACTS[2..4].startup）。
     if (a === 1 && id === 'F') st.flags.startup = true;
+    // 第一幕 B「跟表哥去南方打工」：从第二幕起换成南方打工的身份（见 actView / ACTS[1..4].south）。
+    if (a === 0 && id === 'B') st.flags.south = true;
     if (a === 4 && id === 'C') st.flags.circ = true;
     if (a === 4 && id === 'B') st.flags.gamble = true;
     return { item: item, applied: applied, inertia: inertia, out: item.opt.out };
@@ -989,7 +1219,9 @@ main{display:block}
     if (v == null) return [];
     if (typeof v === 'string') return v ? [v] : [];
     if (Object.prototype.toString.call(v) === '[object Array]') return v;
-    return hit ? (v.hit || []) : (v.flop || []);
+    var one = hit ? v.hit : v.flop;
+    if (one == null) return [];
+    return typeof one === 'string' ? [one] : one;
   }
 
   function novelOptions(st, n) {
@@ -999,8 +1231,14 @@ main{display:block}
     var out = [];
     for (var i = 0; i < list.length; i++) {
       var o = list[i];
-      out.push({ id: o.id, label: o.label, e: copy4(o.e || {}), status: 'open', trapNote: null,
-        req: null, vis: null, hidden: null, harsh: null, path: ['小说'], opt: o, have: copy(st.attrs), low: false });
+      // 与 actOptions 同一套三色判定：先天看不见 → unseen；看见了但不够格 → locked。
+      var status = 'open';
+      if (o.hidden) status = meets(st.attrs, o.hidden) ? 'open' : 'unseen';
+      else if (o.vis && !meets(st.attrs, o.vis)) status = 'unseen';
+      else if (o.req && !meets(st.attrs, o.req)) status = 'locked';
+      out.push({ id: o.id, label: o.label, e: copy4(o.e || {}), status: status, trapNote: null,
+        req: o.req, vis: o.vis, hidden: o.hidden, harsh: o.harsh, path: ['小说'], opt: o,
+        have: copy(st.attrs), low: false });
     }
     return out;
   }
@@ -1140,7 +1378,7 @@ main{display:block}
     $top.hidden = false;
     var o = st ? originOf(st) : null;
     if ($org) {
-      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>' + (st && st.novel ? ' · 小说线' : '') + (st && st.flags && st.flags.startup ? ' · 创业' : ''); }
+      if (o) { $org.hidden = false; $org.innerHTML = '出身 · <b>' + esc(o.name) + '</b>' + (st && st.novel ? ' · 小说线' : '') + (st && st.flags && st.flags.startup ? ' · 创业' : '') + (st && st.flags && st.flags.south && !st.novel && !st.flags.startup ? ' · 南方' : ''); }
       else { $org.hidden = true; $org.innerHTML = ''; }
     }
     var total = 5;
@@ -1243,9 +1481,11 @@ main{display:block}
       return '<li><button class="opt" data-act="opt" data-v="' + it.id + '">' + esc(it.label) +
         (it.trapNote ? '<span class="trap">' + esc(it.trapNote) + '</span>' : '') + '</button></li>';
     }).join('');
+    var openCount = shown.filter(function (i) { return i.status === 'open'; }).length;
+    var hasLocked = shown.some(function (i) { return i.status === 'locked'; });
     var hint = s.n != null
-      ? '按 1–' + shown.length + ' 选择。'
-      : '按 1–' + shown.filter(function (i) { return i.status === 'open'; }).length + ' 选择；虚线的选项，你够不着。';
+      ? '按 1–' + openCount + ' 选择。' + (hasLocked ? '虚线的选项，你够不着。' : '')
+      : '按 1–' + openCount + ' 选择；虚线的选项，你够不着。';
     return '<section class="screen">' +
       '<p class="kick">' + esc(act.kick) + ' · 主选择</p>' +
       '<h1 class="h1">现在，你要选一个。</h1>' +
@@ -1271,7 +1511,7 @@ main{display:block}
         ? '<p class="note">惯性：你已经连续两次走同一条路，这一次的心力消耗被抹平了。' + (rec.inertia.from ? '（原本 ' + rec.inertia.from + '）' : '') + '</p>'
         : '<p class="note">惯性：你已经连续两次走同一条路，这一次换路，心力消耗翻倍（' + rec.inertia.from + ' → ' + rec.inertia.to + '）。</p>') : '';
     var env = '';
-    if (s.n == null && s.a === 2 && act.env && act.env[id]) {
+    if (s.n == null && act.env && act.envTail && act.env[id]) {
       env = '<div class="lede" style="margin-top:18px">' + act.envTail.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
         '<p class="cold">' + esc(act.env[id]) + '</p>';
     }
@@ -1316,12 +1556,14 @@ main{display:block}
   function rEnding() {
     var novel = !!st.novel;
     var startup = !novel && !!(st.flags && st.flags.startup);
+    var south = !novel && !startup && !!(st.flags && st.flags.south);
     var key = st.endKey || (novel ? novelEndingKey(st) : endingKey(st));
     var e = novel ? NOVEL_ENDINGS[key] : ENDINGS[key];
     var fb = (!novel && isFallback(st) && key === 'steady') ? '<p class="cold">没有一种结局能完全概括你。系统按最接近的一种记下了。</p>' : '';
-    var sl = (startup && STARTUP_LINE[key]) ? '<p class="sum-note">' + esc(STARTUP_LINE[key]) + '</p>' : '';
+    var line = novel ? null : (startup ? STARTUP_LINE[key] : (south ? SOUTH_LINE[key] : null));
+    var sl = line ? '<p class="sum-note">' + esc(line) + '</p>' : '';
     return '<section class="screen">' +
-      '<p class="kick">结局 · 38 岁' + (novel ? ' · 小说线' : (startup ? ' · 创业线' : '')) + '</p>' +
+      '<p class="kick">结局 · 38 岁' + (novel ? ' · 小说线' : (startup ? ' · 创业线' : (south ? ' · 南方线' : ''))) + '</p>' +
       '<h1 class="ending-t">【<b>' + e.key + '</b>】' + esc(e.name) + '</h1>' +
       '<div class="ending-b">' + e.body.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' + sl + fb +
       '<div class="spacer"></div>' +
@@ -1397,12 +1639,14 @@ main{display:block}
     var verdict = VERDICT[verdictOf(st)];
     var startupNote = (st.flags && st.flags.startup)
       ? '<p class="sum-note">这一局里，你还开过一家公司。它最后走到哪一步，结局那一页已经写了。</p>' : '';
+    var southNote = (!startupNote && st.flags && st.flags.south)
+      ? '<p class="sum-note">这一局里，你一直在南方。你换过厂，换过城中村，换过城市，但那套算工资、算房租、算回家的账，一次都没换过。</p>' : '';
     return '<section class="screen">' +
       '<p class="kick">结算 · 这一局</p>' +
       '<h1 class="h1">' + esc(s.major) + ' 个重大选择，' + esc(s.minor) + ' 个小选择。</h1>' +
       '<div class="sum-big">其中 <em>' + s.unseen + '</em> 个选项，你从未看见。<br>其中 <em>' + s.locked + '</em> 个选项，你看见了，但你当时不够格。</div>' +
       '<div class="sum-card"><p>你每一次都以为是自由的。</p><p>这大概就是“自由”最真实的样子——它存在，但它有价格，而价格不由你定。</p></div>' +
-      startupNote +
+      startupNote + southNote +
       '<div class="talk"><p class="t-k">回到那 61 份问卷</p>' +
       '<p>60.7% 的人说，人生选择主要由自己决定；65.6% 的人说，很多选择其实是被环境推着走。这两句话，可以同时成立。</p>' +
       '<p>自由是具体的、历史的、有条件的。看见条件，是自由的第一步。</p>' +
@@ -1424,6 +1668,7 @@ main{display:block}
       '<h1 class="h1">' + esc(s.major) + ' 个重大选择，' + esc(s.minor) + ' 个小选择。</h1>' +
       '<div class="sum-big">这一局，你抽到了那 <em>' + (hit ? '10%' : '90%') + '</em>。' +
       '<span class="sum-sub">' + (hit ? '十个写下去的人里，只有一个会等到这封信。' : '剩下九个，收到的是退稿信。') + '</span></div>' +
+      '<div class="sum-big">其中 <em>' + s.unseen + '</em> 个选项，你从未看见。<br>其中 <em>' + s.locked + '</em> 个选项，你看见了，但你当时不够格。</div>' +
       '<div class="sum-card"><p>你每一次都以为是自由的。</p><p>这大概就是“自由”最真实的样子——它存在，但它有价格，而价格不由你定。</p></div>' +
       '<p class="sum-note">这条线里，你能选的是写不写；能不能火，是那 90% 里的事。</p>' +
       '<div class="talk"><p class="t-k">回到那 61 份问卷</p>' +
@@ -1552,7 +1797,7 @@ main{display:block}
   root.GameCore = {
     ATTRS: ATTRS, START: START, CAP: CAP, ACTS: ACTS, ENDINGS: ENDINGS, VERDICT: VERDICT,
     NOVEL_ACTS: NOVEL_ACTS, NOVEL_ENDINGS: NOVEL_ENDINGS, NOVEL_HIT_RATE: NOVEL_HIT_RATE, NOVEL_SETTLE0: NOVEL_SETTLE0,
-    STARTUP_LINE: STARTUP_LINE, actView: actView,
+    STARTUP_LINE: STARTUP_LINE, SOUTH_LINE: SOUTH_LINE, actView: actView,
     ORIGINS: ORIGINS, ORIGIN_KEYS: ORIGIN_KEYS, originByKey: originByKey, originOf: originOf, pickOriginKey: pickOriginKey,
     rCover: rCover, rPrologue: rPrologue,
     newState: newState, actOptions: actOptions, actExtras: actExtras, chooseExtra: chooseExtra,
